@@ -1,6 +1,6 @@
 {% extends "portal_base.html" %}
 
-{% block titulo %}Productos · AgroInventario{% endblock %}
+{% block titulo %}Productos · {{ nombre_negocio }}{% endblock %}
 
 {% block portal %}
 <p><a class="volver" href="/portal">← Volver al inicio</a></p>
@@ -47,7 +47,7 @@
       </td>
       <td data-etiqueta="Categoría">{{ categorias.get(producto.categoria_id, "—") }}</td>
       <td data-etiqueta="Precio" class="numero">{{ producto.precio|lempiras }}</td>
-            <td data-etiqueta="Existencia" class="numero">{{ producto.cantidad|cantidad }}</td>
+      <td data-etiqueta="Existencia" class="numero">{{ producto.cantidad|cantidad }}</td>
       <td><a href="/portal/productos/{{ producto.id }}/editar">Editar<span class="solo-lectores"> {{ producto.nombre }}</span></a></td>
     </tr>
     {% endfor %}
