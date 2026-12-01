@@ -20,6 +20,7 @@ def manifest():
     "archivo",
     [
         "favicon.ico",
+        "img/logo-agro-mg.webp",
         "sw.js",
         "robots.txt",
         "offline.html",
@@ -81,3 +82,12 @@ def test_service_worker_actualiza_los_archivos_estaticos():
 
     assert "cache.put(request" in sw
     assert 'const VERSION = "agroinventario-v1"' in sw
+
+
+def test_logo_es_liviano_para_celulares():
+    assert (PUBLIC / "img/logo-agro-mg.webp").stat().st_size < 150_000
+
+
+def test_manifest_usa_el_nombre_del_negocio(manifest):
+    assert manifest["name"] == "AGRO M&G"
+    assert len(manifest["short_name"]) <= 12  # se ve completo bajo el ícono del celular

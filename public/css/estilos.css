@@ -194,6 +194,20 @@ a { color: var(--verde); }
 
 .pie p { margin: 0.2rem 0; }
 
+/* Inicio: logo del negocio */
+.portada-negocio {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.logo-negocio {
+  width: min(100%, 420px);
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 12px 30px rgba(31, 74, 40, 0.18);
+}
+
 /* Portal: productos y formularios */
 .volver {
   display: inline-block;
