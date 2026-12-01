@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}AgroInventario · Inventario y ventas para agrocomerciales{% endblock %}</title>
+  <title>{% block titulo %}{{ nombre_negocio }} · Inventario y ventas{% endblock %}</title>
   <meta name="description" content="{% block descripcion %}Sistema de inventario y ventas para agrocomerciales: controla existencias de productos veterinarios, agroquímicos y concentrados, registra ventas y consulta tus ingresos diarios.{% endblock %}">
   <meta name="verificacion" content="{{ codigo_verificacion }}">
   <meta name="theme-color" content="#2f6b3a">
   {% block meta_extra %}{% endblock %}
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="AgroInventario">
+  <meta property="og:site_name" content="{{ nombre_negocio }}">
   <meta property="og:title" content="{{ self.titulo() }}">
   <meta property="og:description" content="{{ self.descripcion() }}">
   <meta property="og:url" content="{{ url_absoluta(request, request.url.path) }}">
@@ -29,7 +29,7 @@
   <header class="encabezado">
     <a class="marca" href="/">
       <img src="/iconos/icono-192.png" alt="" width="36" height="36">
-      <span>AgroInventario</span>
+      <span>{{ nombre_negocio }}</span>
     </a>
     <nav class="navegacion" aria-label="Principal">
       {% block navegacion %}<a class="boton boton-claro" href="/login">Ingresar</a>{% endblock %}
@@ -41,7 +41,7 @@
   </main>
 
   <footer class="pie">
-    <p>AgroInventario · Inventario y ventas para agrocomerciales</p>
+    <p>{{ nombre_negocio }} · Tu mejor opción en el sector agropecuario</p>
     <p class="verificacion">Código de verificación: <code>{{ codigo_verificacion }}</code></p>
   </footer>
 </body>

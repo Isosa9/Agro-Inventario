@@ -29,7 +29,7 @@ def test_inicio_responde_200_con_html(pagina_inicio):
     "fragmento",
     [
         '<html lang="es">',
-        "<title>AgroInventario",
+        "<title>AGRO M&amp;G",  # & escapado en HTML
         'name="viewport"',
         'name="description"',
         'property="og:title"',
@@ -43,6 +43,17 @@ def test_inicio_responde_200_con_html(pagina_inicio):
 )
 def test_inicio_incluye_etiqueta(pagina_inicio, fragmento):
     assert fragmento in pagina_inicio.text
+
+
+def test_inicio_muestra_el_logo_del_negocio(pagina_inicio):
+    assert 'src="/img/logo-agro-mg.webp"' in pagina_inicio.text
+    assert 'alt="Logo de Agro M&amp;G' in pagina_inicio.text  # texto alternativo (accesibilidad)
+    assert '<h1 class="solo-lectores">AGRO M&amp;G</h1>' in pagina_inicio.text
+
+
+def test_encabezado_muestra_el_nombre_del_negocio(pagina_inicio):
+    assert "<span>AGRO M&amp;G</span>" in pagina_inicio.text
+    assert "AgroInventario" not in pagina_inicio.text
 
 
 def test_meta_description_tiene_al_menos_40_caracteres(pagina_inicio):

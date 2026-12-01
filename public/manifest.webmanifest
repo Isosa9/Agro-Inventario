@@ -1,6 +1,6 @@
 {
-  "name": "AgroInventario",
-  "short_name": "AgroInventario",
+  "name": "AGRO M&G",
+  "short_name": "Agro M&G",
   "description": "Inventario y ventas para agrocomerciales: existencias, ventas e ingresos diarios.",
   "lang": "es",
   "start_url": "/",

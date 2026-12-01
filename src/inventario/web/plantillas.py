@@ -8,6 +8,9 @@ from fastapi.templating import Jinja2Templates
 
 from inventario import CODIGO_VERIFICACION
 
+# Nombre del negocio que se muestra en el sitio (un solo lugar para cambiarlo)
+NOMBRE_NEGOCIO = "AGRO M&G"
+
 
 def url_absoluta(request: Request, ruta: str) -> str:
     """URL completa (https://dominio/ruta), necesaria para Open Graph.
@@ -31,6 +34,7 @@ def formato_cantidad(valor: Decimal) -> str:
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals.update(
     codigo_verificacion=CODIGO_VERIFICACION,
+    nombre_negocio=NOMBRE_NEGOCIO,
     url_absoluta=url_absoluta,
 )
 templates.env.filters.update(lempiras=formato_lempiras, cantidad=formato_cantidad)
