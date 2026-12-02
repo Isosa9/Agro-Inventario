@@ -54,6 +54,7 @@ a { color: var(--verde); }
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  margin-right: auto;
   color: #fff;
   font-weight: 700;
   font-size: 1.15rem;
