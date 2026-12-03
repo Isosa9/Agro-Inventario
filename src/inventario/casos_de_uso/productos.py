@@ -16,15 +16,19 @@ def normalizar_texto(texto: str) -> str:
 
 
 def listar_productos(
-    repositorio: RepositorioProductos, busqueda: str = "", solo_agotados: bool = False
+    repositorio: RepositorioProductos, busqueda: str = "", agotados: bool = False
 ) -> list[Producto]:
-    """RF-02 y RF-04: productos ordenados por nombre, filtrados por texto o por agotados."""
+    """RF-02 y RF-04: productos ordenados por nombre y filtrados por texto.
+
+    Las dos listas no se mezclan: por defecto solo los que tienen existencia (los que
+    se pueden vender) y, con agotados=True, solo los agotados (los que hay que reponer).
+    """
     termino = normalizar_texto(busqueda)
     productos = [
         producto
         for producto in repositorio.listar_todos()
         if termino in normalizar_texto(producto.nombre)
-        and (producto.esta_agotado or not solo_agotados)
+        and producto.esta_agotado == agotados
     ]
     return sorted(productos, key=lambda producto: normalizar_texto(producto.nombre))
 

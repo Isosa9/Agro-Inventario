@@ -29,22 +29,21 @@ def repositorio():
 # ---------- Listar y buscar (RF-02, RF-04) ----------
 
 
-def test_lista_ordenada_por_nombre(repositorio):
+def test_lista_por_defecto_solo_trae_productos_con_existencia_ordenados(repositorio):
     nombres = [p.nombre for p in casos.listar_productos(repositorio)]
 
-    assert nombres == [
-        "Amidan 500 ml",
-        "Catosal 100 ml",
-        "Oxitetraciclína L.A. 20 ml",
-        "Urea 46%",
-    ]
+    assert nombres == ["Catosal 100 ml", "Urea 46%"]  # los agotados tienen su propia lista
 
 
 @pytest.mark.parametrize("busqueda", ["oxitetraciclina", "OXITETRA", "  tetraciclína  ", "l.a."])
 def test_busqueda_ignora_mayusculas_y_tildes(repositorio, busqueda):
-    resultado = casos.listar_productos(repositorio, busqueda=busqueda)
+    resultado = casos.listar_productos(repositorio, busqueda=busqueda, agotados=True)
 
     assert [p.nombre for p in resultado] == ["Oxitetraciclína L.A. 20 ml"]
+
+
+def test_busqueda_normal_no_trae_agotados(repositorio):
+    assert casos.listar_productos(repositorio, busqueda="amidan") == []
 
 
 def test_busqueda_sin_resultados(repositorio):
@@ -52,13 +51,13 @@ def test_busqueda_sin_resultados(repositorio):
 
 
 def test_solo_agotados(repositorio):
-    resultado = casos.listar_productos(repositorio, solo_agotados=True)
+    resultado = casos.listar_productos(repositorio, agotados=True)
 
     assert [p.nombre for p in resultado] == ["Amidan 500 ml", "Oxitetraciclína L.A. 20 ml"]
 
 
 def test_busqueda_y_agotados_combinados(repositorio):
-    resultado = casos.listar_productos(repositorio, busqueda="amidan", solo_agotados=True)
+    resultado = casos.listar_productos(repositorio, busqueda="amidan", agotados=True)
 
     assert [p.nombre for p in resultado] == ["Amidan 500 ml"]
 

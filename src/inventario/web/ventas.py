@@ -79,7 +79,7 @@ def _formulario(
         "venta_formulario.html",
         {
             "usuario": usuario,
-            "productos": listar_productos(productos),
+            "productos": listar_productos(productos),  # solo con existencia: los que se venden
             "filas": filas,
             "puede_agregar": len(filas) < FILAS_MAXIMAS,
             "error": error,

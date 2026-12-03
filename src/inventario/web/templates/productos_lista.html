@@ -7,7 +7,7 @@
 
 <div class="encabezado-seccion">
   <h1>{% if agotados %}Productos agotados{% else %}Productos{% endif %}</h1>
-  <a class="boton" href="/portal/productos/nuevo">+ Nuevo producto</a>
+  {% if not agotados %}<a class="boton" href="/portal/productos/nuevo">+ Nuevo producto</a>{% endif %}
 </div>
 
 {% if guardado %}
@@ -17,12 +17,10 @@
 <form class="buscador" method="get" action="/portal/productos" role="search">
   <label for="q" class="solo-lectores">Buscar producto</label>
   <input id="q" name="q" type="search" value="{{ q }}" placeholder="Buscar por nombre…">
-  <label class="casilla">
-    <input type="checkbox" name="agotados" value="true" {% if agotados %}checked{% endif %}>
-    Solo agotados
-  </label>
+  {# En agotados, la búsqueda se queda dentro de los agotados #}
+  {% if agotados %}<input type="hidden" name="agotados" value="true">{% endif %}
   <button class="boton" type="submit">Buscar</button>
-  {% if q or agotados %}<a href="/portal/productos">Limpiar</a>{% endif %}
+  {% if q %}<a class="boton boton-secundario" href="/portal/productos{{ '?agotados=true' if agotados }}">Limpiar</a>{% endif %}
 </form>
 
 <p class="conteo">{{ productos|length }} producto{{ "" if productos|length == 1 else "s" }}</p>
@@ -54,6 +52,6 @@
   </tbody>
 </table>
 {% else %}
-<p class="vacio">No se encontraron productos{% if q %} para «{{ q }}»{% endif %}.</p>
+<p class="vacio">{% if q %}No se encontraron productos para «{{ q }}».{% elif agotados %}No hay productos agotados.{% else %}No hay productos con existencia.{% endif %}</p>
 {% endif %}
 {% endblock %}
