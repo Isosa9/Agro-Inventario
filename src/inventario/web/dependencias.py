@@ -5,6 +5,7 @@ con los adaptadores en memoria mediante app.dependency_overrides.
 Todas dependen de usuario_requerido: sin sesión, ni siquiera se conectan a la base de datos.
 """
 
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -19,6 +20,7 @@ from inventario.dominio.puertos import (
     RepositorioProductos,
     RepositorioVentas,
 )
+from inventario.dominio.reportes import dia_en_tienda
 from inventario.web.autenticacion import UsuarioSesion
 from inventario.web.plantillas import templates
 from inventario.web.sesion import usuario_requerido
@@ -41,6 +43,14 @@ def repositorio_ventas(_: UsuarioActual) -> RepositorioVentas:
 Productos = Annotated[RepositorioProductos, Depends(repositorio_productos)]
 Catalogos = Annotated[RepositorioCatalogos, Depends(repositorio_catalogos)]
 Ventas = Annotated[RepositorioVentas, Depends(repositorio_ventas)]
+
+
+def fecha_de_hoy() -> date:
+    """El día de hoy en Honduras. Es una dependencia para que las pruebas fijen la fecha."""
+    return dia_en_tienda(datetime.now(UTC))
+
+
+Hoy = Annotated[date, Depends(fecha_de_hoy)]
 
 
 def pagina_privada(

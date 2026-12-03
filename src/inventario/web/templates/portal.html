@@ -5,7 +5,7 @@
 {% block portal %}
 <section class="portada">
   <h1>Hola{% if usuario.nombre %}, {{ usuario.nombre }}{% endif %}</h1>
-  <p class="bajada">Este es el resumen de tu inventario.</p>
+  <p class="bajada">Este es el resumen de tu inventario y de las ventas de hoy.</p>
 </section>
 
 <section class="tarjetas" aria-label="Resumen del inventario">
@@ -20,11 +20,13 @@
     {% if productos_agotados %}<p><a href="/portal/productos?agotados=true">Ver agotados</a></p>{% endif %}
   </article>
   <article class="tarjeta indicador">
-    <h2>Ventas</h2>
-    <p>Registra una venta y el inventario se descuenta solo.</p>
+    <h2>Vendido hoy</h2>
+    <p class="cifra">{{ hoy.total|lempiras }}</p>
+    <p class="detalle-cifra">{{ hoy.numero_ventas }} venta{{ "" if hoy.numero_ventas == 1 else "s" }}</p>
     <p class="enlaces-tarjeta">
       <a class="boton" href="/portal/ventas/nueva">Registrar venta</a>
       <a href="/portal/ventas">Ver ventas</a>
+      <a href="/portal/reportes">Reportes</a>
     </p>
   </article>
 </section>

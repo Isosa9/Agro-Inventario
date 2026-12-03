@@ -1,0 +1,91 @@
+{% extends "portal_base.html" %}
+
+{% block titulo %}Reporte por período · {{ nombre_negocio }}{% endblock %}
+
+{% block portal %}
+<p><a class="volver" href="/portal">← Volver al inicio</a></p>
+
+<div class="encabezado-seccion">
+  <h1>Reporte por período</h1>
+  <a class="boton boton-secundario" href="/portal/reportes">Ver por día</a>
+</div>
+
+<form class="filtro-fechas" method="get" action="/portal/reportes/periodo">
+  <span class="campo-fecha">
+    <label for="desde">Desde</label>
+    <input id="desde" name="desde" type="date" max="{{ hoy.isoformat() }}" value="{{ desde }}">
+  </span>
+  <span class="campo-fecha">
+    <label for="hasta">Hasta</label>
+    <input id="hasta" name="hasta" type="date" max="{{ hoy.isoformat() }}" value="{{ hasta }}">
+  </span>
+  <button class="boton" type="submit">Ver</button>
+</form>
+
+<p class="atajos">
+  {% for nombre, inicio, fin in atajos %}
+  <a href="/portal/reportes/periodo?desde={{ inicio.isoformat() }}&amp;hasta={{ fin.isoformat() }}">{{ nombre }}</a>
+  {% endfor %}
+</p>
+
+{% if error %}
+<p class="alerta" role="alert">{{ error }}</p>
+{% else %}
+<p class="conteo">Del {{ reporte.desde|fecha }} al {{ reporte.hasta|fecha }}</p>
+
+<section class="tarjetas resumen-reporte" aria-label="Totales del período">
+  <article class="tarjeta indicador">
+    <h2>Total vendido</h2>
+    <p class="cifra">{{ reporte.total|lempiras }}</p>
+  </article>
+  <article class="tarjeta indicador">
+    <h2>Ventas</h2>
+    <p class="cifra">{{ reporte.numero_ventas }}</p>
+  </article>
+</section>
+
+{% if reporte.dias %}
+<h2 class="titulo-tabla">Ingresos por día</h2>
+<table class="tabla-productos">
+  <thead>
+    <tr>
+      <th scope="col">Día</th>
+      <th scope="col" class="numero">Ventas</th>
+      <th scope="col" class="numero">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for dia in reporte.dias %}
+    <tr>
+      <td data-etiqueta="Producto"><a href="/portal/reportes?dia={{ dia.dia.isoformat() }}">{{ dia.dia|fecha }}</a></td>
+      <td data-etiqueta="Ventas" class="numero">{{ dia.numero_ventas }}</td>
+      <td data-etiqueta="Total" class="numero">{{ dia.total|lempiras }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="titulo-tabla">Productos vendidos</h2>
+<table class="tabla-productos">
+  <thead>
+    <tr>
+      <th scope="col">Producto</th>
+      <th scope="col" class="numero">Cantidad</th>
+      <th scope="col" class="numero">Ingresos</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for fila in reporte.productos %}
+    <tr>
+      <td data-etiqueta="Producto">{{ fila.nombre }}</td>
+      <td data-etiqueta="Cantidad" class="numero">{{ fila.vendido.cantidad|cantidad }}</td>
+      <td data-etiqueta="Ingresos" class="numero">{{ fila.vendido.ingresos|lempiras }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">No hubo ventas en este período.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

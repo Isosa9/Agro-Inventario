@@ -1,0 +1,67 @@
+{% extends "portal_base.html" %}
+
+{% block titulo %}Reporte del día · {{ nombre_negocio }}{% endblock %}
+
+{% block portal %}
+<p><a class="volver" href="/portal">← Volver al inicio</a></p>
+
+<div class="encabezado-seccion">
+  <h1>Ventas del día</h1>
+  <a class="boton boton-secundario" href="/portal/reportes/periodo">Ver por período</a>
+</div>
+
+<form class="filtro-fechas" method="get" action="/portal/reportes">
+  <label for="dia">Día</label>
+  <input id="dia" name="dia" type="date" max="{{ hoy.isoformat() }}"
+         value="{{ reporte.dia.isoformat() if reporte else hoy.isoformat() }}">
+  <button class="boton" type="submit">Ver</button>
+</form>
+
+{% if error %}
+<p class="alerta" role="alert">{{ error }}</p>
+{% else %}
+<nav class="navegacion-dias" aria-label="Cambiar de día">
+  <a href="/portal/reportes?dia={{ anterior.isoformat() }}">← Día anterior</a>
+  <strong>{{ "Hoy, " if reporte.dia == hoy }}{{ reporte.dia|fecha }}</strong>
+  {% if siguiente %}<a href="/portal/reportes?dia={{ siguiente.isoformat() }}">Día siguiente →</a>{% else %}<span></span>{% endif %}
+</nav>
+
+<section class="tarjetas resumen-reporte" aria-label="Totales del día">
+  <article class="tarjeta indicador">
+    <h2>Total vendido</h2>
+    <p class="cifra">{{ reporte.total|lempiras }}</p>
+  </article>
+  <article class="tarjeta indicador">
+    <h2>Ventas</h2>
+    <p class="cifra">{{ reporte.numero_ventas }}</p>
+  </article>
+</section>
+
+{% if reporte.ventas %}
+<table class="tabla-productos">
+  <thead>
+    <tr>
+      <th scope="col">Venta</th>
+      <th scope="col">Hora</th>
+      <th scope="col" class="numero">Productos</th>
+      <th scope="col" class="numero">Total</th>
+      <th scope="col"><span class="solo-lectores">Acciones</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for venta in reporte.ventas %}
+    <tr>
+      <td data-etiqueta="Producto">Venta {{ venta.id }}</td>
+      <td data-etiqueta="Hora">{{ venta.fecha|hora }}</td>
+      <td data-etiqueta="Productos" class="numero">{{ venta.detalles|length }}</td>
+      <td data-etiqueta="Total" class="numero">{{ venta.total|lempiras }}</td>
+      <td><a href="/portal/ventas/{{ venta.id }}">Ver<span class="solo-lectores"> venta {{ venta.id }}</span></a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">No hubo ventas este día.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

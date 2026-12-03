@@ -1,13 +1,17 @@
 """Pruebas del login, el cierre de sesión y el portal privado (con mocks)."""
 
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
+from inventario.adaptadores.repositorio_productos_memoria import RepositorioProductosEnMemoria
+from inventario.adaptadores.repositorio_ventas_memoria import RepositorioVentasEnMemoria
 from inventario.errores import AutenticacionError
 from inventario.web import autenticacion
 from inventario.web.app import app
 from inventario.web.autenticacion import Sesion, UsuarioSesion
-from inventario.web.dependencias import repositorio_productos
+from inventario.web.dependencias import fecha_de_hoy, repositorio_productos, repositorio_ventas
 from inventario.web.sesion import COOKIE_SESION
 
 CORREO = "dueña@agro.com"
@@ -31,7 +35,10 @@ class RepositorioFalso:
 @pytest.fixture
 def repositorio():
     falso = RepositorioFalso()
+    sin_ventas = RepositorioVentasEnMemoria(RepositorioProductosEnMemoria())
     app.dependency_overrides[repositorio_productos] = lambda: falso
+    app.dependency_overrides[repositorio_ventas] = lambda: sin_ventas
+    app.dependency_overrides[fecha_de_hoy] = lambda: date(2026, 12, 2)
     yield falso
     app.dependency_overrides.clear()
 
@@ -135,6 +142,8 @@ def test_portal_con_sesion_muestra_resumen(navegador, repositorio):
     assert "Resumen</a>" not in respuesta.text  # sin menú duplicado
     assert ">58<" in respuesta.text
     assert ">3<" in respuesta.text
+    assert "Vendido hoy" in respuesta.text
+    assert "L 0.00" in respuesta.text
     assert respuesta.headers["cache-control"] == "no-store"
     assert 'content="noindex, nofollow"' in respuesta.text
 
