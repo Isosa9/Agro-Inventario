@@ -96,18 +96,18 @@ flowchart LR
     navegador([Navegador]) -->|HTTPS| web
 
     subgraph borde["🧱 Adaptadores (borde)"]
-        web["web/<br/>FastAPI: portal, productos,<br/>login, health"]
+        web["web/<br/>FastAPI: portal, productos,<br/>ventas, login, health"]
         supa["adaptadores/<br/>Repositorios Supabase"]
         memoria["adaptadores/<br/>Repositorios en memoria"]
         db["db/cliente.py"]
     end
 
     subgraph medio["⚙️ Casos de uso"]
-        resumen["casos_de_uso/<br/>resumen_inventario · productos"]
+        resumen["casos_de_uso/<br/>resumen_inventario · productos<br/>· ventas"]
     end
 
     subgraph centro["🎯 Dominio"]
-        puerto["puertos.py<br/>RepositorioProductos<br/>RepositorioCatalogos"]
+        puerto["puertos.py<br/>RepositorioProductos<br/>RepositorioCatalogos<br/>RepositorioVentas"]
         entidades["producto.py · venta.py<br/>catalogo.py · reglas.py"]
     end
 
@@ -122,8 +122,9 @@ flowchart LR
     web -->|Auth API| auth[[Supabase Auth]]
 ```
 
-`RepositorioProductosEnMemoria` se usa en las pruebas; en producción, `web/portal.py` enchufa
-`RepositorioProductosSupabase`.
+Los repositorios en memoria (`RepositorioProductosEnMemoria`, `RepositorioVentasEnMemoria`) se usan en
+las pruebas; en producción, `web/dependencias.py` enchufa los de Supabase. `RepositorioVentasSupabase`
+llama a la función atómica `registrar_venta` (RPC) y traduce sus códigos AG001–AG005 a errores del negocio.
 
 ## 3. Modelo de datos (Supabase / PostgreSQL)
 
@@ -192,11 +193,12 @@ Scripts en `supabase/migraciones/`, ejecutados en orden. Son la única fuente de
 | `web/autenticacion.py` | Habla con Supabase Auth (iniciar sesión, validar token) | ✅ |
 | `web/portal.py` | Resumen del inventario | ✅ |
 | `web/productos.py` | Lista, búsqueda, agotados, registrar y editar productos | ✅ |
+| `web/ventas.py` | Registrar venta de varios productos, recibo y ventas recientes | ✅ |
 | `web/dependencias.py` | Elige los adaptadores reales; toda página privada exige sesión | ✅ |
 | `web/plantillas.py` | Configuración única de Jinja2 | ✅ |
 | `adaptadores/` | Implementan los puertos: Supabase (producción) y memoria (pruebas) | ✅ |
 | `dominio/` | Entidades (`Producto`, `Venta`…), reglas y puertos; sin frameworks | ✅ |
-| `casos_de_uso/` | Lo que el usuario puede hacer; reciben el repositorio por parámetro | 🔄 Crece en las Etapas 7-9 |
+| `casos_de_uso/` | Lo que el usuario puede hacer; reciben el repositorio por parámetro | 🔄 Reportes en la Etapa 9 |
 | `db/cliente.py` | Crear la conexión una sola vez | ✅ |
 | `config.py` | Leer `.env` | ✅ |
 | `errores.py` | Excepciones propias | ✅ |
@@ -214,7 +216,8 @@ de Vercel; `vercel.json` define los headers de seguridad. Cada merge a `main` se
 ## 5. Pruebas
 
 - `tests/unitarias/`: sin internet, con mocks. `pytest -m "not integracion"`
-- `tests/integracion/`: contra Supabase real; se omiten si no hay `.env`.
+- `tests/integracion/`: contra Supabase real; se omiten si no hay `.env`. No modifican el inventario:
+  de `registrar_venta` solo prueban ventas que la base rechaza (la transacción se deshace).
 - GitHub Actions ejecuta en cada Pull Request: instalación bloqueada por hash, `ruff`, `pytest` con cobertura
   y análisis de SonarCloud. La rama `main` está protegida y exige que el CI pase.
 - Cobertura versionada en `coverage/lcov.info`.
@@ -239,5 +242,5 @@ Commits con Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`
 | 6. Modelos y validadores | ✅ | `Producto`, `ItemVenta`, `DetalleVenta`, `Venta`; reglas con `Decimal`; 100 % de cobertura |
 | Arquitectura de cebolla | ✅ | `dominio/`, `casos_de_uso/`, `adaptadores/`, puerto `RepositorioProductos`, repositorio en memoria, prueba de arquitectura; ADR-003 |
 | 7. Productos | ✅ | RF-01 a RF-04 en el portal; búsqueda sin mayúsculas ni tildes; nombre único; 98 % de cobertura |
-| 8. Ventas | ⏳ | |
+| 8. Ventas | ✅ | RF-05 a RF-08: venta de varios productos con la función atómica, recibo, ventas recientes; puerto `RepositorioVentas`; integración sin modificar el inventario |
 | 9. Reportes | ⏳ | |

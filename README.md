@@ -43,11 +43,11 @@ web (FastAPI) ──▶ casos_de_uso ──▶ dominio ◀── adaptadores (Su
 
 - **Dominio** (`dominio/`): `Producto`, `ItemVenta`, `DetalleVenta` y `Venta`, inmutables y válidos por
   construcción; reglas del negocio en `reglas.py` (precio > 0 con 2 decimales, cantidad ≥ 0 con 3 decimales,
-  `Decimal` en lugar de `float`, coma decimal aceptada); puerto `RepositorioProductos` en `puertos.py`.
+  `Decimal` en lugar de `float`, coma decimal aceptada); puertos `RepositorioProductos`, `RepositorioCatalogos` y `RepositorioVentas` en `puertos.py`.
   No importa frameworks ni Supabase.
 - **Casos de uso** (`casos_de_uso/`): lo que el usuario puede hacer (resumen del inventario; listar, buscar,
-  registrar y actualizar productos). Reciben el repositorio por parámetro.
-- **Adaptadores** (`adaptadores/`): repositorios de productos y catálogos para Supabase (producción)
+  registrar y actualizar productos; registrar y consultar ventas). Reciben el repositorio por parámetro.
+- **Adaptadores** (`adaptadores/`): repositorios de productos, catálogos y ventas para Supabase (producción)
   y en memoria (pruebas sin internet).
 - **Web** (`web/`): adaptador de entrada con páginas HTML, healthcheck `/api/health` y PWA.
   Login con Supabase Auth; la sesión viaja en una cookie `HttpOnly` y `Secure`, y `/portal` exige
@@ -102,6 +102,7 @@ python -m inventario.herramientas.exportar_esquema
 - Login: https://agro-inventario-one.vercel.app/login
 - Portal privado: https://agro-inventario-one.vercel.app/portal
 - Productos: https://agro-inventario-one.vercel.app/portal/productos
+- Ventas: https://agro-inventario-one.vercel.app/portal/ventas
 - Healthcheck: https://agro-inventario-one.vercel.app/api/health
 
 ## Usuarios
@@ -193,5 +194,5 @@ secretos fuera del repositorio (`.env` en `.gitignore`).
 | 6. Modelos y validadores | ✅ |
 | Arquitectura de cebolla (puertos y adaptadores) | ✅ |
 | 7. Productos (lista, búsqueda, agotados, registrar y editar) | ✅ |
-| 8. Ventas | ⏳ |
+| 8. Ventas (registrar venta de varios productos, recibo, ventas recientes) | ✅ |
 | 9. Reportes | ⏳ |
