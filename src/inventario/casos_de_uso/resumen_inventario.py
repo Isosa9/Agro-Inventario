@@ -11,6 +11,11 @@ class ResumenInventario:
     productos_agotados: int
 
     @property
+    def productos_disponibles(self) -> int:
+        """Los que tienen existencia: los mismos que muestra la lista de productos."""
+        return self.total_productos - self.productos_agotados
+
+    @property
     def hay_agotados(self) -> bool:
         return self.productos_agotados > 0
 

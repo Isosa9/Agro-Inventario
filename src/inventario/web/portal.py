@@ -23,7 +23,7 @@ def portal(
         "portal.html",
         {
             "usuario": usuario,
-            "total_productos": resumen.total_productos,
+            "productos_disponibles": resumen.productos_disponibles,
             "productos_agotados": resumen.productos_agotados,
             "hoy": reporte_del_dia(ventas, hoy),
         },

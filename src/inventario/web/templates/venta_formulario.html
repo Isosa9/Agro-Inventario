@@ -24,9 +24,8 @@
             <option value="">Elige un producto</option>
             {% for producto in productos %}
             {% set elegido = fila.producto_id == producto.id|string %}
-            <option value="{{ producto.id }}" {% if elegido %}selected{% endif %}
-                    {% if producto.esta_agotado and not elegido %}disabled{% endif %}>
-              {{ producto.nombre }} · {{ producto.precio|lempiras }} · {% if producto.esta_agotado %}agotado{% else %}quedan {{ producto.cantidad|cantidad }}{% endif %}
+            <option value="{{ producto.id }}" {% if elegido %}selected{% endif %}>
+              {{ producto.nombre }} · {{ producto.precio|lempiras }} · quedan {{ producto.cantidad|cantidad }}
             </option>
             {% endfor %}
           </select>

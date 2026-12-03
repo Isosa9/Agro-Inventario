@@ -1,6 +1,5 @@
 """Páginas de ventas del portal, con adaptadores en memoria (sin Supabase)."""
 
-import re
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -99,12 +98,11 @@ def test_formulario_muestra_productos_con_precio_y_existencia(navegador):
     assert "data-un-solo-envio" in respuesta.text
 
 
-def test_productos_agotados_no_se_pueden_elegir(navegador):
+def test_productos_agotados_no_aparecen_para_vender(navegador):
     respuesta = navegador.get("/portal/ventas/nueva")
 
-    opciones_lima = re.findall(r'<option value="3"[^>]*>', respuesta.text)
-    assert opciones_lima and all("disabled" in opcion for opcion in opciones_lima)
-    assert "Lima triangular · L 65.00 · agotado" in respuesta.text
+    assert '<option value="3"' not in respuesta.text
+    assert "Lima triangular" not in respuesta.text
 
 
 def test_agregar_fila_conserva_lo_escrito_y_no_registra(navegador, ventas):

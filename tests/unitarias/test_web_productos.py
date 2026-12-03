@@ -96,15 +96,41 @@ def test_lista_muestra_productos_con_formato(navegador):
     assert '<td data-etiqueta="Existencia" class="numero">2.5</td>' in respuesta.text  # sin ceros
     assert "2.5 lb" not in respuesta.text  # la existencia se muestra sin unidad
     assert "Vitaminas y minerales" in respuesta.text
-    assert "3 productos" in respuesta.text
+    assert "2 productos" in respuesta.text  # sin el agotado
     assert respuesta.headers["cache-control"] == "no-store"
     assert 'href="/portal">← Volver al inicio' in respuesta.text
 
 
-def test_lista_marca_agotados(navegador):
+def test_lista_de_productos_no_muestra_agotados(navegador):
     respuesta = navegador.get("/portal/productos")
 
+    assert "Lima triangular" not in respuesta.text
+    assert 'class="etiqueta-agotado"' not in respuesta.text
+    assert "+ Nuevo producto" in respuesta.text
+    assert 'name="agotados"' not in respuesta.text  # ya no hay casilla "Solo agotados"
+
+
+def test_pagina_de_agotados_sin_boton_nuevo_ni_casilla(navegador):
+    respuesta = navegador.get("/portal/productos", params={"agotados": "true"})
+
     assert respuesta.text.count('class="etiqueta-agotado"') == 1
+    assert "+ Nuevo producto" not in respuesta.text
+    assert "Solo agotados" not in respuesta.text
+    # La búsqueda se queda dentro de los agotados
+    assert '<input type="hidden" name="agotados" value="true">' in respuesta.text
+
+
+def test_busqueda_en_agotados(navegador):
+    respuesta = navegador.get("/portal/productos", params={"agotados": "true", "q": "lima"})
+
+    assert "Lima triangular" in respuesta.text
+    assert 'href="/portal/productos?agotados=true">Limpiar' in respuesta.text
+
+
+def test_busqueda_en_agotados_sin_resultados(navegador):
+    respuesta = navegador.get("/portal/productos", params={"agotados": "true", "q": "catosal"})
+
+    assert "No se encontraron productos para «catosal»" in respuesta.text
 
 
 def test_busqueda(navegador):

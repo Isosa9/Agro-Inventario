@@ -94,7 +94,7 @@ def lista(
         "productos_lista.html",
         {
             "usuario": usuario,
-            "productos": casos.listar_productos(productos, busqueda=q, solo_agotados=agotados),
+            "productos": casos.listar_productos(productos, busqueda=q, agotados=agotados),
             "categorias": {c.id: c.nombre for c in catalogos.listar_categorias()},
             "q": q,
             "agotados": agotados,
