@@ -11,6 +11,7 @@ from typing import Protocol
 
 from inventario.dominio.catalogo import ElementoCatalogo
 from inventario.dominio.producto import Producto
+from inventario.dominio.venta import ItemVenta, Venta
 
 
 class RepositorioProductos(Protocol):
@@ -43,4 +44,22 @@ class RepositorioCatalogos(Protocol):
         ...
 
     def listar_unidades(self) -> list[ElementoCatalogo]:
+        ...
+
+
+class RepositorioVentas(Protocol):
+    def registrar(self, items: list[ItemVenta]) -> Venta:
+        """Guarda la venta y descuenta la existencia, todo o nada. Devuelve la venta guardada.
+
+        Lanza ExistenciaInsuficienteError, ProductoNoEncontradoError o ValidacionError
+        si la venta no se puede registrar; en ese caso no se modifica nada.
+        """
+        ...
+
+    def buscar_por_id(self, venta_id: int) -> Venta | None:
+        """La venta con ese id, con sus detalles, o None si no existe."""
+        ...
+
+    def listar_recientes(self, limite: int) -> list[Venta]:
+        """Las últimas ventas, de la más nueva a la más antigua."""
         ...
