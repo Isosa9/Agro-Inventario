@@ -48,6 +48,10 @@ class RepositorioVentasEnMemoria:
     def listar_recientes(self, limite: int) -> list[Venta]:
         return sorted(self._ventas.values(), key=lambda v: (v.fecha, v.id), reverse=True)[:limite]
 
+    def listar_entre(self, inicio: datetime, fin: datetime) -> list[Venta]:
+        del_rango = [v for v in self._ventas.values() if inicio <= v.fecha < fin]
+        return sorted(del_rango, key=lambda v: (v.fecha, v.id))
+
     def _producto_con_existencia(self, item: ItemVenta):
         producto = self._productos.buscar_por_id(item.producto_id)
         if producto is None:
