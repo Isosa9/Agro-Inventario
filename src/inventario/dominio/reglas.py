@@ -58,6 +58,11 @@ def _validar_numero(
     return numero
 
 
+def cantidad_legible(valor: Decimal) -> str:
+    """Sin ceros de más, para mostrar: Decimal("2.500") -> "2.5", Decimal("500.000") -> "500"."""
+    return f"{valor.normalize():f}"
+
+
 def validar_nombre(nombre: object) -> str:
     """Nombre obligatorio, sin espacios repetidos y de largo razonable."""
     if not isinstance(nombre, str):

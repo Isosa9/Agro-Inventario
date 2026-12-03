@@ -323,8 +323,55 @@ a { color: var(--verde); }
 .fila-campos > div { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
 .fila-campos input { width: 100%; }
 
-.acciones { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
 .acciones .boton { margin-top: 0; }
+
+/* Portal: ventas */
+.tarjeta .enlaces-tarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.boton-secundario {
+  background: #fff;
+  color: var(--verde);
+  border: 2px solid var(--verde);
+}
+
+.boton-secundario:hover, .boton-secundario:focus-visible { background: var(--crema); }
+
+.panel-venta { max-width: 720px; }
+
+.fila-venta {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.4rem 0.9rem 0.9rem;
+  margin: 0.5rem 0 0;
+  min-width: 0;
+}
+
+.fila-venta legend { font-weight: 700; color: var(--verde); padding: 0 0.3rem; }
+
+.campos-venta { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
+.campos-venta > div { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.campos-venta select, .campos-venta input { width: 100%; min-width: 0; }
+
+.tabla-venta tfoot th,
+.tabla-venta tfoot td {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--verde-oscuro);
+  border-bottom: 0;
+}
+
+.tabla-venta tfoot tr { background: var(--crema); }
+
+.tabla-venta tfoot th { text-align: right; }
+
+form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
 
 .solo-lectores {
   position: absolute;
@@ -352,6 +399,10 @@ a { color: var(--verde); }
   }
   .tabla-productos td[data-etiqueta="Producto"] { font-weight: 600; }
   .tabla-productos td[data-etiqueta="Producto"]::before { content: none; }
+  .tabla-venta tfoot,
+  .tabla-venta tfoot tr { display: flex; justify-content: space-between; width: 100%; }
+  .tabla-venta tfoot th,
+  .tabla-venta tfoot td { display: block; width: auto; padding: 0.6rem 0.8rem; }
 }
 
 /* Tablet */
@@ -359,6 +410,7 @@ a { color: var(--verde); }
   .portada h1 { font-size: 2.3rem; }
   .panel-login { padding: 2rem; }
   .fila-campos { grid-template-columns: 1fr 1fr; }
+  .campos-venta { grid-template-columns: 3fr 1fr; }
   .tarjetas { grid-template-columns: repeat(2, 1fr); }
   .contenido { padding: 3rem 1.5rem; }
 }

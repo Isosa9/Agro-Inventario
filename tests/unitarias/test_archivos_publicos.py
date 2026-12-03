@@ -81,7 +81,7 @@ def test_service_worker_actualiza_los_archivos_estaticos():
     sw = (PUBLIC / "sw.js").read_text(encoding="utf-8")
 
     assert "cache.put(request" in sw
-    assert 'const VERSION = "agroinventario-v1"' in sw
+    assert 'const VERSION = "agroinventario-v2"' in sw
 
 
 def test_logo_es_liviano_para_celulares():

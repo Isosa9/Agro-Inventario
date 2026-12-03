@@ -1,0 +1,41 @@
+{% extends "portal_base.html" %}
+
+{% block titulo %}Ventas · {{ nombre_negocio }}{% endblock %}
+
+{% block portal %}
+<p><a class="volver" href="/portal">← Volver al inicio</a></p>
+
+<div class="encabezado-seccion">
+  <h1>Ventas</h1>
+  <a class="boton" href="/portal/ventas/nueva">+ Nueva venta</a>
+</div>
+
+<p class="conteo">{% if ventas|length == 1 %}1 venta reciente{% else %}{{ ventas|length }} ventas recientes{% endif %}</p>
+
+{% if ventas %}
+<table class="tabla-productos">
+  <thead>
+    <tr>
+      <th scope="col">Venta</th>
+      <th scope="col">Fecha</th>
+      <th scope="col" class="numero">Productos</th>
+      <th scope="col" class="numero">Total</th>
+      <th scope="col"><span class="solo-lectores">Acciones</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for venta in ventas %}
+    <tr>
+      <td data-etiqueta="Producto">Venta {{ venta.id }}</td>
+      <td data-etiqueta="Fecha">{{ venta.fecha|fecha_hora }}</td>
+      <td data-etiqueta="Productos" class="numero">{{ venta.detalles|length }}</td>
+      <td data-etiqueta="Total" class="numero">{{ venta.total|lempiras }}</td>
+      <td><a href="/portal/ventas/{{ venta.id }}">Ver<span class="solo-lectores"> venta {{ venta.id }}</span></a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">Todavía no hay ventas registradas.</p>
+{% endif %}
+{% endblock %}

@@ -27,3 +27,11 @@ class NombreDuplicadoError(ValidacionError):
 
 class ProductoNoEncontradoError(InventarioError):
     """No existe un producto con ese identificador."""
+
+
+class ExistenciaInsuficienteError(ValidacionError):
+    """Se quiere vender más de lo que hay en inventario."""
+
+
+class VentaNoEncontradaError(InventarioError):
+    """No existe una venta con ese identificador."""
