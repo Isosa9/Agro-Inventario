@@ -151,14 +151,16 @@ a { color: var(--verde); }
 
 .formulario label { font-weight: 600; margin-top: 0.6rem; }
 
-.formulario input {
+.formulario input,
+.filtro-fechas input {
   font: inherit;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--borde);
   border-radius: 8px;
 }
 
-.formulario input:focus-visible {
+.formulario input:focus-visible,
+.filtro-fechas input:focus-visible {
   outline: 3px solid rgba(47, 107, 58, 0.35);
   border-color: var(--verde);
 }
@@ -371,6 +373,37 @@ a { color: var(--verde); }
 
 .tabla-venta tfoot th { text-align: right; }
 
+/* Portal: reportes */
+.tarjeta .detalle-cifra { color: var(--texto-suave); margin-top: 0.2rem; }
+
+.filtro-fechas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.filtro-fechas input { min-width: 0; background: #fff; }
+.filtro-fechas label { font-weight: 600; }
+.campo-fecha { display: inline-flex; align-items: center; gap: 0.5rem; }
+.campo-fecha label { min-width: 3.2rem; }
+
+.atajos { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1.25rem; }
+
+.navegacion-dias {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+}
+
+.resumen-reporte { margin-bottom: 1.5rem; }
+
+.titulo-tabla { font-size: 1.15rem; color: var(--verde-oscuro); margin: 1.75rem 0 0.75rem; }
+
 form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
 
 .solo-lectores {
@@ -412,6 +445,7 @@ form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
   .fila-campos { grid-template-columns: 1fr 1fr; }
   .campos-venta { grid-template-columns: 3fr 1fr; }
   .tarjetas { grid-template-columns: repeat(2, 1fr); }
+  .resumen-reporte { max-width: 640px; }
   .contenido { padding: 3rem 1.5rem; }
 }
 
@@ -419,5 +453,6 @@ form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
 @media (min-width: 960px) {
   .portada h1 { font-size: 2.8rem; }
   .tarjetas { grid-template-columns: repeat(3, 1fr); }
+  .resumen-reporte { grid-template-columns: repeat(2, 1fr); }
   .encabezado { padding: 0.9rem 2rem; }
 }

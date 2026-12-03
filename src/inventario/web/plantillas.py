@@ -1,6 +1,6 @@
 """Configuración única de las plantillas HTML (Jinja2), compartida por todas las rutas."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -9,13 +9,11 @@ from fastapi.templating import Jinja2Templates
 
 from inventario import CODIGO_VERIFICACION
 from inventario.dominio.reglas import cantidad_legible
+from inventario.dominio.reportes import ZONA_TIENDA
 
 # Nombre del negocio que se muestra en el sitio (un solo lugar para cambiarlo)
 NOMBRE_NEGOCIO = "AGRO M&G"
 
-# Honduras no usa horario de verano: UTC-6 todo el año. Una zona fija evita depender
-# de la base de datos de zonas horarias del servidor (Vercel no siempre la trae).
-ZONA_HONDURAS = timezone(timedelta(hours=-6), "CST")
 
 
 def url_absoluta(request: Request, ruta: str) -> str:
@@ -37,12 +35,24 @@ def formato_cantidad(valor: Decimal) -> str:
     return cantidad_legible(valor)
 
 
+DIAS_SEMANA = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+
+def formato_hora(valor: datetime) -> str:
+    """Hora de Honduras: 2026-12-02 23:15 UTC -> "5:15 p. m."."""
+    local = valor.astimezone(ZONA_TIENDA)
+    sufijo = "a. m." if local.hour < 12 else "p. m."
+    return f"{local.hour % 12 or 12}:{local:%M} {sufijo}"
+
+
 def formato_fecha_hora(valor: datetime) -> str:
     """Fecha y hora de Honduras: 2026-12-02 23:15 UTC -> "02/12/2026 5:15 p. m."."""
-    local = valor.astimezone(ZONA_HONDURAS)
-    sufijo = "a. m." if local.hour < 12 else "p. m."
-    hora = local.hour % 12 or 12
-    return f"{local:%d/%m/%Y} {hora}:{local:%M} {sufijo}"
+    return f"{valor.astimezone(ZONA_TIENDA):%d/%m/%Y} {formato_hora(valor)}"
+
+
+def formato_fecha(valor: date) -> str:
+    """Un día de la tienda: date(2026, 12, 2) -> "miércoles 02/12/2026"."""
+    return f"{DIAS_SEMANA[valor.weekday()]} {valor:%d/%m/%Y}"
 
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -52,5 +62,9 @@ templates.env.globals.update(
     url_absoluta=url_absoluta,
 )
 templates.env.filters.update(
-    lempiras=formato_lempiras, cantidad=formato_cantidad, fecha_hora=formato_fecha_hora
+    lempiras=formato_lempiras,
+    cantidad=formato_cantidad,
+    fecha_hora=formato_fecha_hora,
+    fecha=formato_fecha,
+    hora=formato_hora,
 )

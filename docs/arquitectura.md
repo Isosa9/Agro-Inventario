@@ -96,19 +96,19 @@ flowchart LR
     navegador([Navegador]) -->|HTTPS| web
 
     subgraph borde["🧱 Adaptadores (borde)"]
-        web["web/<br/>FastAPI: portal, productos,<br/>ventas, login, health"]
+        web["web/<br/>FastAPI: portal, productos,<br/>ventas, reportes, login, health"]
         supa["adaptadores/<br/>Repositorios Supabase"]
         memoria["adaptadores/<br/>Repositorios en memoria"]
         db["db/cliente.py"]
     end
 
     subgraph medio["⚙️ Casos de uso"]
-        resumen["casos_de_uso/<br/>resumen_inventario · productos<br/>· ventas"]
+        resumen["casos_de_uso/<br/>resumen_inventario · productos<br/>· ventas · reportes"]
     end
 
     subgraph centro["🎯 Dominio"]
         puerto["puertos.py<br/>RepositorioProductos<br/>RepositorioCatalogos<br/>RepositorioVentas"]
-        entidades["producto.py · venta.py<br/>catalogo.py · reglas.py"]
+        entidades["producto.py · venta.py<br/>catalogo.py · reglas.py<br/>reportes.py"]
     end
 
     web --> resumen
@@ -184,6 +184,15 @@ Decisiones (detalle en [ADR-001](adr/ADR-001-persistencia.md)):
 Scripts en `supabase/migraciones/`, ejecutados en orden. Son la única fuente de verdad del esquema
 (antes existía un script combinado que duplicaba las migraciones; se eliminó por DRY).
 
+### Reportes y zona horaria
+
+Las fechas se guardan en UTC. `dominio/reportes.py` define el día de la tienda en hora de Honduras
+(UTC-6, sin horario de verano) y lo convierte a un rango UTC `[inicio, fin)`. Por ejemplo, el
+2 de diciembre va de `2026-12-02T06:00Z` a `2026-12-03T06:00Z`, así que una venta de las 7:45 p. m.
+cuenta para su día y no para el siguiente. Las sumas se hacen en Python con `Decimal` (sin SQL nuevo).
+`RepositorioVentasSupabase.listar_entre` lee de 1000 en 1000 filas, el máximo que PostgREST
+entrega por consulta, para que un período grande no salga incompleto.
+
 ## 4. Capas de la aplicación
 
 | Capa | Responsabilidad | Estado |
@@ -194,11 +203,12 @@ Scripts en `supabase/migraciones/`, ejecutados en orden. Son la única fuente de
 | `web/portal.py` | Resumen del inventario | ✅ |
 | `web/productos.py` | Lista, búsqueda, agotados, registrar y editar productos | ✅ |
 | `web/ventas.py` | Registrar venta de varios productos, recibo y ventas recientes | ✅ |
+| `web/reportes.py` | Ventas de un día y resumen de un período | ✅ |
 | `web/dependencias.py` | Elige los adaptadores reales; toda página privada exige sesión | ✅ |
 | `web/plantillas.py` | Configuración única de Jinja2 | ✅ |
 | `adaptadores/` | Implementan los puertos: Supabase (producción) y memoria (pruebas) | ✅ |
 | `dominio/` | Entidades (`Producto`, `Venta`…), reglas y puertos; sin frameworks | ✅ |
-| `casos_de_uso/` | Lo que el usuario puede hacer; reciben el repositorio por parámetro | 🔄 Reportes en la Etapa 9 |
+| `casos_de_uso/` | Lo que el usuario puede hacer; reciben el repositorio por parámetro | ✅ |
 | `db/cliente.py` | Crear la conexión una sola vez | ✅ |
 | `config.py` | Leer `.env` | ✅ |
 | `errores.py` | Excepciones propias | ✅ |
@@ -243,4 +253,4 @@ Commits con Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`
 | Arquitectura de cebolla | ✅ | `dominio/`, `casos_de_uso/`, `adaptadores/`, puerto `RepositorioProductos`, repositorio en memoria, prueba de arquitectura; ADR-003 |
 | 7. Productos | ✅ | RF-01 a RF-04 en el portal; búsqueda sin mayúsculas ni tildes; nombre único; 98 % de cobertura |
 | 8. Ventas | ✅ | RF-05 a RF-08: venta de varios productos con la función atómica, recibo, ventas recientes; puerto `RepositorioVentas`; integración sin modificar el inventario |
-| 9. Reportes | ⏳ | |
+| 9. Reportes | ✅ | RF-09 a RF-11: ventas del día, ingresos por día y productos vendidos por período; días en hora de Honduras; lectura paginada; lo vendido hoy en el portal |

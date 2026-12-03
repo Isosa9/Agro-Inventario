@@ -5,7 +5,7 @@ valida, descuenta la existencia y guarda la venta en UNA transacción. Este arch
 solo traduce datos y errores: las reglas viven en el dominio y en la base de datos.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from postgrest.exceptions import APIError
 from supabase import Client
@@ -21,6 +21,9 @@ from inventario.errores import (
 # PostgREST trae los detalles en la misma consulta gracias a la llave foránea
 COLUMNAS = "id, fecha, detalle_venta(producto_id, cantidad, precio_unitario)"
 
+# PostgREST entrega como máximo 1000 filas por consulta (límite por defecto de Supabase)
+TAMANO_PAGINA = 1000
+
 # Códigos propios que lanza registrar_venta (ver migración 002)
 VENTA_INVALIDA = {"AG001", "AG002", "AG005"}
 PRODUCTO_NO_EXISTE = "AG003"
@@ -30,6 +33,11 @@ STOCK_INSUFICIENTE = "AG004"
 def items_a_parametro(items: list[ItemVenta]) -> list[dict]:
     # Decimal como texto: viaja en JSON sin perder precisión
     return [{"producto_id": item.producto_id, "cantidad": str(item.cantidad)} for item in items]
+
+
+def texto_utc(momento: datetime) -> str:
+    """ISO 8601 con "Z": sin el "+" de "+00:00", que en una URL puede leerse como espacio."""
+    return momento.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def fila_a_venta(fila: dict) -> Venta:
@@ -76,6 +84,24 @@ class RepositorioVentasSupabase:
             .execute()
         )
         return [fila_a_venta(fila) for fila in respuesta.data]
+
+    def listar_entre(self, inicio: datetime, fin: datetime) -> list[Venta]:
+        """Lee página por página: sin esto, un período con más de 1000 ventas saldría incompleto."""
+        ventas: list[Venta] = []
+        while True:
+            respuesta = (
+                self._cliente.table(self.TABLA)
+                .select(COLUMNAS)
+                .gte("fecha", texto_utc(inicio))
+                .lt("fecha", texto_utc(fin))
+                .order("fecha")
+                .order("id")
+                .range(len(ventas), len(ventas) + TAMANO_PAGINA - 1)
+                .execute()
+            )
+            ventas.extend(fila_a_venta(fila) for fila in respuesta.data)
+            if len(respuesta.data) < TAMANO_PAGINA:
+                return ventas
 
 
 def _traducir_error(error: APIError) -> Exception:

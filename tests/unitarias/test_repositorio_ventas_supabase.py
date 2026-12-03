@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from postgrest.exceptions import APIError
 
+from inventario.adaptadores import repositorio_ventas_supabase
 from inventario.adaptadores.repositorio_ventas_supabase import (
     RepositorioVentasSupabase,
     fila_a_venta,
@@ -132,3 +133,42 @@ def test_listar_recientes_ordena_por_fecha_y_limita():
     consulta.order.assert_called_once_with("fecha", desc=True)
     consulta.order.return_value.order.return_value.limit.assert_called_once_with(20)
     assert [v.id for v in ventas] == [15]
+
+
+# ---------- Ventas de un rango (reportes) ----------
+
+
+def cliente_paginado(paginas):
+    """Simula PostgREST devolviendo una página distinta en cada consulta."""
+    cliente = MagicMock()
+    filtrada = cliente.table.return_value.select.return_value.gte.return_value.lt.return_value
+    consulta = filtrada.order.return_value.order.return_value
+    consulta.range.return_value.execute.side_effect = [MagicMock(data=p) for p in paginas]
+    return cliente, consulta
+
+
+def test_listar_entre_filtra_por_fecha_en_utc_sin_signo_mas():
+    cliente, consulta = cliente_paginado([[FILA]])
+    inicio = datetime(2026, 12, 2, 6, tzinfo=UTC)
+    fin = datetime(2026, 12, 3, 6, tzinfo=UTC)
+
+    ventas = RepositorioVentasSupabase(cliente).listar_entre(inicio, fin)
+
+    seleccion = cliente.table.return_value.select.return_value
+    seleccion.gte.assert_called_once_with("fecha", "2026-12-02T06:00:00Z")
+    seleccion.gte.return_value.lt.assert_called_once_with("fecha", "2026-12-03T06:00:00Z")
+    consulta.range.assert_called_once_with(0, 999)
+    assert [v.id for v in ventas] == [15]
+
+
+def test_listar_entre_lee_todas_las_paginas(monkeypatch):
+    monkeypatch.setattr(repositorio_ventas_supabase, "TAMANO_PAGINA", 2)
+    filas = [{**FILA, "id": i} for i in range(1, 6)]
+    cliente, consulta = cliente_paginado([filas[0:2], filas[2:4], filas[4:]])
+
+    ventas = RepositorioVentasSupabase(cliente).listar_entre(
+        datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 2, tzinfo=UTC)
+    )
+
+    assert [v.id for v in ventas] == [1, 2, 3, 4, 5]
+    assert [c.args for c in consulta.range.call_args_list] == [(0, 1), (2, 3), (4, 5)]

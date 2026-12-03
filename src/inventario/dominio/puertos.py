@@ -7,6 +7,7 @@ Protocol: cualquier clase con estos métodos cumple el puerto, sin heredar de é
 Solo contiene los métodos que el sistema usa (YAGNI).
 """
 
+from datetime import datetime
 from typing import Protocol
 
 from inventario.dominio.catalogo import ElementoCatalogo
@@ -62,4 +63,8 @@ class RepositorioVentas(Protocol):
 
     def listar_recientes(self, limite: int) -> list[Venta]:
         """Las últimas ventas, de la más nueva a la más antigua."""
+        ...
+
+    def listar_entre(self, inicio: datetime, fin: datetime) -> list[Venta]:
+        """TODAS las ventas con inicio <= fecha < fin, de la más antigua a la más nueva."""
         ...
