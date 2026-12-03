@@ -46,7 +46,7 @@ web (FastAPI) ──▶ casos_de_uso ──▶ dominio ◀── adaptadores (Su
   `Decimal` en lugar de `float`, coma decimal aceptada); puertos `RepositorioProductos`, `RepositorioCatalogos` y `RepositorioVentas` en `puertos.py`.
   No importa frameworks ni Supabase.
 - **Casos de uso** (`casos_de_uso/`): lo que el usuario puede hacer (resumen del inventario; listar, buscar,
-  registrar y actualizar productos; registrar y consultar ventas). Reciben el repositorio por parámetro.
+  registrar y actualizar productos; registrar y consultar ventas; reportes por día y por período). Reciben el repositorio por parámetro.
 - **Adaptadores** (`adaptadores/`): repositorios de productos, catálogos y ventas para Supabase (producción)
   y en memoria (pruebas sin internet).
 - **Web** (`web/`): adaptador de entrada con páginas HTML, healthcheck `/api/health` y PWA.
@@ -103,6 +103,7 @@ python -m inventario.herramientas.exportar_esquema
 - Portal privado: https://agro-inventario-one.vercel.app/portal
 - Productos: https://agro-inventario-one.vercel.app/portal/productos
 - Ventas: https://agro-inventario-one.vercel.app/portal/ventas
+- Reportes: https://agro-inventario-one.vercel.app/portal/reportes
 - Healthcheck: https://agro-inventario-one.vercel.app/api/health
 
 ## Usuarios
@@ -195,4 +196,4 @@ secretos fuera del repositorio (`.env` en `.gitignore`).
 | Arquitectura de cebolla (puertos y adaptadores) | ✅ |
 | 7. Productos (lista, búsqueda, agotados, registrar y editar) | ✅ |
 | 8. Ventas (registrar venta de varios productos, recibo, ventas recientes) | ✅ |
-| 9. Reportes | ⏳ |
+| 9. Reportes (ventas del día, ingresos por día, productos vendidos por período) | ✅ |
