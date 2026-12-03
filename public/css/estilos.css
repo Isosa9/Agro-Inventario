@@ -27,7 +27,7 @@ a { color: var(--verde); }
 
 .encabezado {
   background: var(--verde);
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -403,6 +403,8 @@ a { color: var(--verde); }
 .resumen-reporte { margin-bottom: 1.5rem; }
 
 .titulo-tabla { font-size: 1.15rem; color: var(--verde-oscuro); margin: 1.75rem 0 0.75rem; }
+
+.marca img { display: block; border-radius: 50%; background: #fff; }
 
 form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
 

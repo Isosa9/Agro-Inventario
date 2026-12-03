@@ -140,7 +140,8 @@ def test_portal_con_sesion_muestra_resumen(navegador, repositorio):
     assert CORREO in respuesta.text
     assert "Hola, Dueña" in respuesta.text
     assert "Resumen</a>" not in respuesta.text  # sin menú duplicado
-    assert ">58<" in respuesta.text
+    assert ">55<" in respuesta.text  # disponibles: 58 registrados - 3 agotados
+    assert "Este es el resumen" not in respuesta.text
     assert ">3<" in respuesta.text
     assert "Vendido hoy" in respuesta.text
     assert "L 0.00" in respuesta.text

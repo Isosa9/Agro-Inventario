@@ -51,8 +51,8 @@ def test_inicio_muestra_el_logo_del_negocio(pagina_inicio):
     assert '<h1 class="solo-lectores">AGRO M&amp;G</h1>' in pagina_inicio.text
 
 
-def test_encabezado_muestra_el_nombre_del_negocio(pagina_inicio):
-    assert "<span>AGRO M&amp;G</span>" in pagina_inicio.text
+def test_encabezado_muestra_el_icono_con_el_nombre_del_negocio(pagina_inicio):
+    assert '<img src="/iconos/icono-192.png" alt="AGRO M&amp;G · Inicio"' in pagina_inicio.text
     assert "AgroInventario" not in pagina_inicio.text
 
 
