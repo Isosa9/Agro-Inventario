@@ -19,9 +19,13 @@
     <p class="cifra">{{ productos_agotados }}</p>
     {% if productos_agotados %}<p><a href="/portal/productos?agotados=true">Ver agotados</a></p>{% endif %}
   </article>
-  <article class="tarjeta">
-    <h2>Próximamente</h2>
-    <p>Registrar ventas con descuento automático del inventario y ver los reportes diarios.</p>
+  <article class="tarjeta indicador">
+    <h2>Ventas</h2>
+    <p>Registra una venta y el inventario se descuenta solo.</p>
+    <p class="enlaces-tarjeta">
+      <a class="boton" href="/portal/ventas/nueva">Registrar venta</a>
+      <a href="/portal/ventas">Ver ventas</a>
+    </p>
   </article>
 </section>
 {% endblock %}

@@ -6,7 +6,7 @@
 // - Páginas: se piden a la red; si no hay conexión se muestra /offline.html.
 // - La API (/api/) nunca se guarda en caché: los datos de inventario deben ser actuales.
 
-const VERSION = "agroinventario-v1";
+const VERSION = "agroinventario-v2";
 const ARCHIVOS_ESTATICOS = [
   "/offline.html",
   "/css/estilos.css",
@@ -53,7 +53,8 @@ async function desdeCacheYActualizar(evento, request) {
   const cache = await caches.open(VERSION);
   const enCache = await cache.match(request);
   const desdeRed = fetch(request)
-  .then(async (respuesta) => {
+    .then(async (respuesta) => {
+      // await: si guardar falla (por ejemplo, sin espacio), el error llega al .catch
       if (respuesta.ok) await cache.put(request, respuesta.clone());
       return respuesta;
     })

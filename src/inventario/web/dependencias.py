@@ -12,8 +12,13 @@ from fastapi.responses import HTMLResponse
 
 from inventario.adaptadores.repositorio_catalogos import RepositorioCatalogosSupabase
 from inventario.adaptadores.repositorio_productos_supabase import RepositorioProductosSupabase
+from inventario.adaptadores.repositorio_ventas_supabase import RepositorioVentasSupabase
 from inventario.db.cliente import obtener_cliente
-from inventario.dominio.puertos import RepositorioCatalogos, RepositorioProductos
+from inventario.dominio.puertos import (
+    RepositorioCatalogos,
+    RepositorioProductos,
+    RepositorioVentas,
+)
 from inventario.web.autenticacion import UsuarioSesion
 from inventario.web.plantillas import templates
 from inventario.web.sesion import usuario_requerido
@@ -29,8 +34,13 @@ def repositorio_catalogos(_: UsuarioActual) -> RepositorioCatalogos:
     return RepositorioCatalogosSupabase(obtener_cliente())
 
 
+def repositorio_ventas(_: UsuarioActual) -> RepositorioVentas:
+    return RepositorioVentasSupabase(obtener_cliente())
+
+
 Productos = Annotated[RepositorioProductos, Depends(repositorio_productos)]
 Catalogos = Annotated[RepositorioCatalogos, Depends(repositorio_catalogos)]
+Ventas = Annotated[RepositorioVentas, Depends(repositorio_ventas)]
 
 
 def pagina_privada(

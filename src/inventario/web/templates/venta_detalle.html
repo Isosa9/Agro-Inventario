@@ -1,0 +1,44 @@
+{% extends "portal_base.html" %}
+
+{% block titulo %}Venta {{ venta.id }} · {{ nombre_negocio }}{% endblock %}
+
+{% block portal %}
+<p><a class="volver" href="/portal/ventas">← Volver a ventas</a></p>
+
+{% if registrada %}
+<p class="aviso-exito" role="status">Venta registrada. El inventario ya se actualizó.</p>
+{% endif %}
+
+<div class="encabezado-seccion">
+  <h1>Venta {{ venta.id }}</h1>
+  <a class="boton" href="/portal/ventas/nueva">+ Nueva venta</a>
+</div>
+<p class="conteo">{{ venta.fecha|fecha_hora }}</p>
+
+<table class="tabla-productos tabla-venta">
+  <thead>
+    <tr>
+      <th scope="col">Producto</th>
+      <th scope="col" class="numero">Cantidad</th>
+      <th scope="col" class="numero">Precio</th>
+      <th scope="col" class="numero">Subtotal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for detalle in venta.detalles %}
+    <tr>
+      <td data-etiqueta="Producto">{{ nombres.get(detalle.producto_id, "Producto " ~ detalle.producto_id) }}</td>
+      <td data-etiqueta="Cantidad" class="numero">{{ detalle.cantidad|cantidad }}</td>
+      <td data-etiqueta="Precio" class="numero">{{ detalle.precio_unitario|lempiras }}</td>
+      <td data-etiqueta="Subtotal" class="numero">{{ detalle.subtotal|lempiras }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr class="fila-total">
+      <th scope="row" colspan="3">Total</th>
+      <td class="numero">{{ venta.total|lempiras }}</td>
+    </tr>
+  </tfoot>
+</table>
+{% endblock %}
