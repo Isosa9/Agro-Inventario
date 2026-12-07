@@ -17,6 +17,7 @@ agroquímicos y concentrados que se venden por unidad o por peso (libras, quinta
 - Registrar ventas de uno o varios productos.
 - Descontar el inventario automáticamente y rechazar ventas sin existencias suficientes.
 - Guardar fecha, productos, cantidades, precio unitario y total de cada venta.
+- Eliminar una venta ya registrada, con confirmación: lo vendido vuelve al inventario.
 
 **Reportes**
 - Ventas por día, ingresos diarios y productos vendidos con sus cantidades.
