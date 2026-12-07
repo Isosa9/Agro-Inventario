@@ -51,6 +51,11 @@ a { color: var(--verde); }
 }
 
 .marca {
+  .nombre-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+
+@media (max-width: 480px) {
+  .nombre-marca { font-size: 1.25rem; }
+}
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
