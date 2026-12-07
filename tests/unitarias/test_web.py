@@ -52,8 +52,9 @@ def test_inicio_muestra_el_logo_del_negocio(pagina_inicio):
 
 
 def test_encabezado_muestra_el_icono_con_el_nombre_del_negocio(pagina_inicio):
-    assert '<img src="/iconos/icono-192.png" alt="AGRO M&amp;G · Inicio"' in pagina_inicio.text
-    assert "AgroInventario" not in pagina_inicio.text
+    # El ícono es decorativo (alt vacío): el nombre ya está escrito a su lado
+    assert '<img src="/iconos/icono-192.png" alt=""' in pagina_inicio.text
+    assert '<span class="nombre-marca">AGRO M&amp;G</span>' in pagina_inicio.text
 
 
 def test_meta_description_tiene_al_menos_40_caracteres(pagina_inicio):
