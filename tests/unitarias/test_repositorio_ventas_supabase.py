@@ -18,6 +18,7 @@ from inventario.errores import (
     ExistenciaInsuficienteError,
     ProductoNoEncontradoError,
     ValidacionError,
+    VentaNoEncontradaError,
 )
 
 FILA = {
@@ -172,3 +173,22 @@ def test_listar_entre_lee_todas_las_paginas(monkeypatch):
 
     assert [v.id for v in ventas] == [1, 2, 3, 4, 5]
     assert [c.args for c in consulta.range.call_args_list] == [(0, 1), (2, 3), (4, 5)]
+
+
+# ---------- Eliminar ----------
+
+
+def test_eliminar_llama_a_la_funcion_atomica():
+    cliente = cliente_simulado()
+
+    RepositorioVentasSupabase(cliente).eliminar(37)
+
+    cliente.rpc.assert_called_once_with("eliminar_venta", {"p_venta_id": 37})
+
+
+def test_eliminar_venta_que_no_existe():
+    cliente = cliente_simulado()
+    cliente.rpc.return_value.execute.side_effect = error_postgres("AG006")
+
+    with pytest.raises(VentaNoEncontradaError, match="ya se había eliminado"):
+        RepositorioVentasSupabase(cliente).eliminar(37)

@@ -229,3 +229,61 @@ def test_portal_enlaza_a_ventas(navegador):
 )
 def test_fecha_en_hora_de_honduras(utc, texto):
     assert formato_fecha_hora(utc) == texto
+
+
+# ---------- Eliminar ----------
+
+
+def registrar_una(navegador):
+    navegador.post("/portal/ventas/nueva", data=venta(("2", "2,5"), ("1", "1")))
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_eliminar_exige_sesion(navegador, productos, metodo):
+    registrar_una(navegador)
+    navegador.cookies.clear()
+
+    respuesta = getattr(navegador, metodo)("/portal/ventas/1/eliminar")
+
+    assert respuesta.status_code == 303
+    assert respuesta.headers["location"] == "/login"
+    assert productos.buscar_por_id(1).cantidad == Decimal("1")  # no se devolvió nada
+
+
+def test_lista_y_recibo_tienen_boton_eliminar(navegador):
+    registrar_una(navegador)
+
+    assert 'href="/portal/ventas/1/eliminar"' in navegador.get("/portal/ventas").text
+    assert 'href="/portal/ventas/1/eliminar"' in navegador.get("/portal/ventas/1").text
+
+
+def test_confirmacion_muestra_lo_que_vuelve_al_inventario_sin_borrar(navegador, ventas):
+    registrar_una(navegador)
+
+    respuesta = navegador.get("/portal/ventas/1/eliminar")
+
+    assert respuesta.status_code == 200
+    assert "¿Eliminar la venta 1?" in respuesta.text
+    assert "+ 2.5" in respuesta.text
+    assert "Concentrado de cerdo" in respuesta.text
+    assert 'method="post" action="/portal/ventas/1/eliminar"' in respuesta.text
+    assert ventas.buscar_por_id(1) is not None  # mirar la confirmación no borra
+
+
+def test_eliminar_devuelve_existencia_y_avisa(navegador, productos, ventas):
+    registrar_una(navegador)
+
+    respuesta = navegador.post("/portal/ventas/1/eliminar")
+
+    assert respuesta.status_code == 303
+    assert respuesta.headers["location"] == "/portal/ventas?eliminada=1"
+    assert productos.buscar_por_id(1).cantidad == Decimal("2")
+    assert productos.buscar_por_id(2).cantidad == Decimal("100")
+    assert ventas.buscar_por_id(1) is None
+    lista = navegador.get(respuesta.headers["location"])
+    assert "Se eliminó la venta 1" in lista.text
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_eliminar_venta_inexistente_da_404(navegador, metodo):
+    assert getattr(navegador, metodo)("/portal/ventas/99/eliminar").status_code == 404

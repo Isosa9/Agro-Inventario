@@ -13,7 +13,11 @@ import pytest
 from inventario.adaptadores.repositorio_productos_supabase import RepositorioProductosSupabase
 from inventario.adaptadores.repositorio_ventas_supabase import RepositorioVentasSupabase
 from inventario.dominio.venta import ItemVenta
-from inventario.errores import ExistenciaInsuficienteError, ProductoNoEncontradoError
+from inventario.errores import (
+    ExistenciaInsuficienteError,
+    ProductoNoEncontradoError,
+    VentaNoEncontradaError,
+)
 
 pytestmark = pytest.mark.integracion
 
@@ -57,3 +61,9 @@ def test_listar_recientes_lee_ventas_reales(ventas):
 
     assert len(recientes) <= 5
     assert all(venta.total > 0 for venta in recientes)
+
+
+def test_eliminar_venta_inexistente_no_cambia_nada(ventas):
+    # Requiere la migración 005. Una venta que no existe no se puede eliminar.
+    with pytest.raises(VentaNoEncontradaError):
+        ventas.eliminar(ID_QUE_NO_EXISTE)

@@ -124,7 +124,8 @@ flowchart LR
 
 Los repositorios en memoria (`RepositorioProductosEnMemoria`, `RepositorioVentasEnMemoria`) se usan en
 las pruebas; en producción, `web/dependencias.py` enchufa los de Supabase. `RepositorioVentasSupabase`
-llama a la función atómica `registrar_venta` (RPC) y traduce sus códigos AG001–AG005 a errores del negocio.
+llama a las funciones atómicas `registrar_venta` y `eliminar_venta` (RPC) y traduce sus códigos
+AG001–AG006 a errores del negocio.
 
 ## 3. Modelo de datos (Supabase / PostgreSQL)
 
@@ -175,6 +176,10 @@ Decisiones (detalle en [ADR-001](adr/ADR-001-persistencia.md)):
 - `registrar_venta(jsonb)`: función atómica con `FOR UPDATE`; todo o nada.
   Códigos: `AG001` venta vacía, `AG002` cantidad inválida, `AG003` producto no existe,
   `AG004` stock insuficiente, `AG005` producto repetido.
+- `eliminar_venta(bigint)` (migración 005): lo contrario de `registrar_venta`. Bloquea la venta y sus
+  productos (en orden de id, para no cruzarse con una venta simultánea), devuelve al inventario lo
+  vendido y borra la venta; los detalles caen por `on delete cascade`. Todo o nada.
+  `AG006` venta no existe (por ejemplo, ya eliminada): no se devuelve la existencia dos veces.
 - RLS activo en las 5 tablas, con políticas `RESTRICTIVE` `denegar_clientes_<tabla>` para los roles
   `anon` y `authenticated`: los clientes nunca acceden directo a las tablas; solo el backend, con la clave
   `service_role`, lee y escribe (migración 004).
@@ -202,7 +207,7 @@ entrega por consulta, para que un período grande no salga incompleto.
 | `web/autenticacion.py` | Habla con Supabase Auth (iniciar sesión, validar token) | ✅ |
 | `web/portal.py` | Resumen del inventario | ✅ |
 | `web/productos.py` | Lista, búsqueda, agotados, registrar y editar productos | ✅ |
-| `web/ventas.py` | Registrar venta de varios productos, recibo y ventas recientes | ✅ |
+| `web/ventas.py` | Registrar venta de varios productos, recibo, ventas recientes y eliminar venta (con confirmación) | ✅ |
 | `web/reportes.py` | Ventas de un día y resumen de un período | ✅ |
 | `web/dependencias.py` | Elige los adaptadores reales; toda página privada exige sesión | ✅ |
 | `web/plantillas.py` | Configuración única de Jinja2 | ✅ |

@@ -16,6 +16,7 @@ from inventario.errores import (
     InventarioError,
     ProductoNoEncontradoError,
     ValidacionError,
+    VentaNoEncontradaError,
 )
 
 # PostgREST trae los detalles en la misma consulta gracias a la llave foránea
@@ -28,6 +29,7 @@ TAMANO_PAGINA = 1000
 VENTA_INVALIDA = {"AG001", "AG002", "AG005"}
 PRODUCTO_NO_EXISTE = "AG003"
 STOCK_INSUFICIENTE = "AG004"
+VENTA_NO_EXISTE = "AG006"  # migración 005
 
 
 def items_a_parametro(items: list[ItemVenta]) -> list[dict]:
@@ -70,6 +72,13 @@ class RepositorioVentasSupabase:
             raise InventarioError("La venta se registró pero no se pudo leer")
         return venta
 
+    def eliminar(self, venta_id: int) -> None:
+        """Llama a eliminar_venta (migración 005): devuelve la existencia y borra, todo o nada."""
+        try:
+            self._cliente.rpc("eliminar_venta", {"p_venta_id": venta_id}).execute()
+        except APIError as error:
+            raise _traducir_error(error) from error
+
     def buscar_por_id(self, venta_id: int) -> Venta | None:
         respuesta = self._cliente.table(self.TABLA).select(COLUMNAS).eq("id", venta_id).execute()
         return fila_a_venta(respuesta.data[0]) if respuesta.data else None
@@ -110,6 +119,8 @@ def _traducir_error(error: APIError) -> Exception:
         return ValidacionError(error.message)
     if error.code == PRODUCTO_NO_EXISTE:
         return ProductoNoEncontradoError("Uno de los productos elegidos ya no existe")
+    if error.code == VENTA_NO_EXISTE:
+        return VentaNoEncontradaError("La venta no existe o ya se había eliminado")
     if error.code == STOCK_INSUFICIENTE:
         # Python ya revisó la existencia: si llega aquí, otra venta se adelantó
         return ExistenciaInsuficienteError(

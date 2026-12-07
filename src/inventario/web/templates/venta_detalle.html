@@ -11,7 +11,10 @@
 
 <div class="encabezado-seccion">
   <h1>Venta {{ venta.id }}</h1>
-  <a class="boton" href="/portal/ventas/nueva">+ Nueva venta</a>
+  <div class="acciones-fila">
+    <a class="boton boton-peligro" href="/portal/ventas/{{ venta.id }}/eliminar">Eliminar venta</a>
+    <a class="boton" href="/portal/ventas/nueva">+ Nueva venta</a>
+  </div>
 </div>
 <p class="conteo">{{ venta.fecha|fecha_hora }}</p>
 
