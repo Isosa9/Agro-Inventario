@@ -65,6 +65,13 @@ class RepositorioVentas(Protocol):
         """Las últimas ventas, de la más nueva a la más antigua."""
         ...
 
+    def eliminar(self, venta_id: int) -> None:
+        """Borra la venta y devuelve al inventario lo vendido, todo o nada.
+
+        Lanza VentaNoEncontradaError si la venta no existe.
+        """
+        ...
+
     def listar_entre(self, inicio: datetime, fin: datetime) -> list[Venta]:
         """TODAS las ventas con inicio <= fecha < fin, de la más antigua a la más nueva."""
         ...

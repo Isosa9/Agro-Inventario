@@ -144,3 +144,48 @@ def test_repositorio_en_memoria_tambien_protege_la_existencia(ventas, productos)
         ventas.registrar([ItemVenta(99, "1")])
 
     assert existencia(productos, CATOSAL) == Decimal("2")
+
+
+# ---------- Eliminar ----------
+
+
+def test_eliminar_venta_devuelve_la_existencia_y_la_borra(ventas, productos):
+    venta = casos.registrar_venta(
+        ventas, productos, [ItemVenta(CONCENTRADO, "2.5"), ItemVenta(CATOSAL, "2")]
+    )
+
+    casos.eliminar_venta(ventas, venta.id)
+
+    assert existencia(productos, CONCENTRADO) == Decimal("100")
+    assert existencia(productos, CATOSAL) == Decimal("2")
+    assert casos.listar_ventas_recientes(ventas) == []
+    with pytest.raises(VentaNoEncontradaError):
+        casos.obtener_venta(ventas, venta.id)
+
+
+def test_eliminar_solo_afecta_a_esa_venta(ventas, productos):
+    primera = casos.registrar_venta(ventas, productos, [ItemVenta(CONCENTRADO, "10")])
+    segunda = casos.registrar_venta(ventas, productos, [ItemVenta(CONCENTRADO, "5")])
+
+    casos.eliminar_venta(ventas, primera.id)
+
+    assert existencia(productos, CONCENTRADO) == Decimal("95")
+    assert [v.id for v in casos.listar_ventas_recientes(ventas)] == [segunda.id]
+
+
+def test_eliminar_venta_inexistente_o_ya_eliminada(ventas, productos):
+    venta = casos.registrar_venta(ventas, productos, [ItemVenta(CATOSAL, "1")])
+    casos.eliminar_venta(ventas, venta.id)
+
+    with pytest.raises(VentaNoEncontradaError):
+        casos.eliminar_venta(ventas, venta.id)  # no devuelve la existencia dos veces
+    assert existencia(productos, CATOSAL) == Decimal("2")
+
+
+def test_los_ids_no_se_reutilizan_tras_eliminar(ventas, productos):
+    primera = casos.registrar_venta(ventas, productos, [ItemVenta(CONCENTRADO, "1")])
+    casos.eliminar_venta(ventas, primera.id)
+
+    nueva = casos.registrar_venta(ventas, productos, [ItemVenta(CONCENTRADO, "1")])
+
+    assert nueva.id == primera.id + 1  # como en PostgreSQL

@@ -11,7 +11,11 @@ from datetime import UTC, datetime
 
 from inventario.adaptadores.repositorio_productos_memoria import RepositorioProductosEnMemoria
 from inventario.dominio.venta import DetalleVenta, ItemVenta, Venta, validar_items_venta
-from inventario.errores import ExistenciaInsuficienteError, ProductoNoEncontradoError
+from inventario.errores import (
+    ExistenciaInsuficienteError,
+    ProductoNoEncontradoError,
+    VentaNoEncontradaError,
+)
 
 
 def _ahora() -> datetime:
@@ -27,6 +31,7 @@ class RepositorioVentasEnMemoria:
         self._productos = productos
         self._reloj = reloj
         self._ventas: dict[int, Venta] = {}
+        self._ultimo_id = 0
 
     def registrar(self, items: list[ItemVenta]) -> Venta:
         validar_items_venta(items)
@@ -38,9 +43,20 @@ class RepositorioVentasEnMemoria:
             self._productos.guardar(replace(producto, cantidad=producto.cantidad - item.cantidad))
             detalles.append(DetalleVenta(producto.id, item.cantidad, producto.precio))
 
-        venta = Venta(tuple(detalles), id=len(self._ventas) + 1, fecha=self._reloj())
+        # Como en PostgreSQL, los ids no se reutilizan aunque se elimine una venta
+        self._ultimo_id += 1
+        venta = Venta(tuple(detalles), id=self._ultimo_id, fecha=self._reloj())
         self._ventas[venta.id] = venta
         return venta
+
+    def eliminar(self, venta_id: int) -> None:
+        venta = self._ventas.pop(venta_id, None)
+        if venta is None:
+            raise VentaNoEncontradaError(f"La venta {venta_id} no existe")
+        for detalle in venta.detalles:
+            producto = self._productos.buscar_por_id(detalle.producto_id)
+            devuelto = producto.cantidad + detalle.cantidad
+            self._productos.guardar(replace(producto, cantidad=devuelto))
 
     def buscar_por_id(self, venta_id: int) -> Venta | None:
         return self._ventas.get(venta_id)

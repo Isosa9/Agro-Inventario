@@ -43,6 +43,14 @@ def obtener_venta(ventas: RepositorioVentas, venta_id: int) -> Venta:
     return venta
 
 
+def eliminar_venta(ventas: RepositorioVentas, venta_id: int) -> None:
+    """Elimina una venta ya registrada (por ejemplo, por un error al cobrar).
+
+    Lo vendido vuelve al inventario y la venta deja de contar en los reportes.
+    """
+    ventas.eliminar(venta_id)
+
+
 def listar_ventas_recientes(ventas: RepositorioVentas) -> list[Venta]:
     """Las últimas ventas, de la más nueva a la más antigua (los reportes por día son RF-09)."""
     return ventas.listar_recientes(VENTAS_RECIENTES)
