@@ -9,10 +9,6 @@
   <h1>¿Eliminar la venta {{ venta.id }}?</h1>
   <p class="conteo">{{ venta.fecha|fecha_hora }} · Total {{ venta.total|lempiras }}</p>
 
-  <p class="alerta" role="alert">
-    La venta se borra y <strong>deja de contar en los reportes</strong>. Esto no se puede deshacer.
-  </p>
-
   <h2 class="titulo-tabla">Esto vuelve al inventario</h2>
   <table class="tabla-productos">
     <thead>
@@ -34,7 +30,7 @@
   <form method="post" action="/portal/ventas/{{ venta.id }}/eliminar" data-un-solo-envio>
     <div class="acciones">
       <button class="boton boton-peligro" type="submit">Sí, eliminar venta</button>
-      <a class="boton boton-secundario" href="/portal/ventas/{{ venta.id }}">Cancelar</a>
+      <a class="boton" href="/portal/ventas/{{ venta.id }}">Cancelar</a>
     </div>
   </form>
 </section>
