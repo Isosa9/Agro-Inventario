@@ -1,0 +1,41 @@
+{% extends "portal_base.html" %}
+
+{% block titulo %}Eliminar venta {{ venta.id }} · {{ nombre_negocio }}{% endblock %}
+
+{% block portal %}
+<p><a class="volver" href="/portal/ventas/{{ venta.id }}">← Volver a la venta</a></p>
+
+<section class="panel-formulario panel-venta">
+  <h1>¿Eliminar la venta {{ venta.id }}?</h1>
+  <p class="conteo">{{ venta.fecha|fecha_hora }} · Total {{ venta.total|lempiras }}</p>
+
+  <p class="alerta" role="alert">
+    La venta se borra y <strong>deja de contar en los reportes</strong>. Esto no se puede deshacer.
+  </p>
+
+  <h2 class="titulo-tabla">Esto vuelve al inventario</h2>
+  <table class="tabla-productos">
+    <thead>
+      <tr>
+        <th scope="col">Producto</th>
+        <th scope="col" class="numero">Cantidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for detalle in venta.detalles %}
+      <tr>
+        <td data-etiqueta="Producto">{{ nombres.get(detalle.producto_id, "Producto " ~ detalle.producto_id) }}</td>
+        <td data-etiqueta="Cantidad" class="numero">+ {{ detalle.cantidad|cantidad }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post" action="/portal/ventas/{{ venta.id }}/eliminar" data-un-solo-envio>
+    <div class="acciones">
+      <button class="boton boton-peligro" type="submit">Sí, eliminar venta</button>
+      <a class="boton boton-secundario" href="/portal/ventas/{{ venta.id }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

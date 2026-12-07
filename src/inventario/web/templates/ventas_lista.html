@@ -10,6 +10,10 @@
   <a class="boton" href="/portal/ventas/nueva">+ Nueva venta</a>
 </div>
 
+{% if eliminada %}
+<p class="aviso-exito" role="status">Se eliminó la venta {{ eliminada }} y sus productos volvieron al inventario.</p>
+{% endif %}
+
 <p class="conteo">{% if ventas|length == 1 %}1 venta reciente{% else %}{{ ventas|length }} ventas recientes{% endif %}</p>
 
 {% if ventas %}
@@ -30,7 +34,10 @@
       <td data-etiqueta="Fecha">{{ venta.fecha|fecha_hora }}</td>
       <td data-etiqueta="Productos" class="numero">{{ venta.detalles|length }}</td>
       <td data-etiqueta="Total" class="numero">{{ venta.total|lempiras }}</td>
-      <td><a href="/portal/ventas/{{ venta.id }}">Ver<span class="solo-lectores"> venta {{ venta.id }}</span></a></td>
+      <td class="acciones-fila">
+        <a href="/portal/ventas/{{ venta.id }}">Ver<span class="solo-lectores"> venta {{ venta.id }}</span></a>
+        <a class="boton boton-peligro boton-chico" href="/portal/ventas/{{ venta.id }}/eliminar">Eliminar<span class="solo-lectores"> venta {{ venta.id }}</span></a>
+      </td>
     </tr>
     {% endfor %}
   </tbody>

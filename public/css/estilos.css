@@ -337,6 +337,22 @@ a { color: var(--verde); }
   margin-top: 0.9rem;
 }
 
+/* Dos botones arriba y "Reportes" abajo, centrado respecto a ellos */
+.tarjeta .acciones-ventas {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+}
+
+.acciones-ventas .boton:last-child { grid-column: 1 / -1; justify-self: center; }
+
+/* Acciones que borran datos: rojo, para que no se confundan con las demás */
+.boton-peligro { background: #b03a2e; }
+.boton-peligro:hover, .boton-peligro:focus-visible { background: #8e2c22; }
+.boton-chico { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+
+.acciones-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+
 .boton-secundario {
   background: #fff;
   color: var(--verde);
@@ -458,12 +474,3 @@ form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
   .resumen-reporte { grid-template-columns: repeat(2, 1fr); }
   .encabezado { padding: 0.9rem 2rem; }
 }
-
-/* Dos botones arriba y "Reportes" abajo, centrado respecto a ellos */
-.tarjeta .acciones-ventas {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-}
-
-.acciones-ventas .boton:last-child { grid-column: 1 / -1; justify-self: center; }

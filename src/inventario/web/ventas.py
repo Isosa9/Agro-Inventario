@@ -1,4 +1,4 @@
-"""Páginas de ventas del portal: registrar una venta, ver su detalle y la lista reciente.
+"""Páginas de ventas del portal: registrar, ver, eliminar y listar las ventas recientes.
 
 Adaptador de entrada: convierte las filas del formulario (texto) en ItemVenta del
 dominio, llama a los casos de uso y muestra el resultado.
@@ -88,12 +88,27 @@ def _formulario(
     )
 
 
+def _nombres(productos: Productos) -> dict[int, str]:
+    return {producto.id: producto.nombre for producto in productos.listar_todos()}
+
+
+def _venta_o_404(ventas: Ventas, venta_id: int):
+    try:
+        return casos.obtener_venta(ventas, venta_id)
+    except VentaNoEncontradaError:
+        raise HTTPException(status_code=404) from None
+
+
 @router.get("", response_class=HTMLResponse)
-def lista(request: Request, usuario: UsuarioActual, ventas: Ventas):
+def lista(request: Request, usuario: UsuarioActual, ventas: Ventas, eliminada: int | None = None):
     return pagina_privada(
         request,
         "ventas_lista.html",
-        {"usuario": usuario, "ventas": casos.listar_ventas_recientes(ventas)},
+        {
+            "usuario": usuario,
+            "ventas": casos.listar_ventas_recientes(ventas),
+            "eliminada": eliminada,
+        },
     )
 
 
@@ -133,17 +148,38 @@ def detalle(
     productos: Productos,
     registrada: bool = False,
 ):
-    try:
-        venta = casos.obtener_venta(ventas, venta_id)
-    except VentaNoEncontradaError:
-        raise HTTPException(status_code=404) from None
     return pagina_privada(
         request,
         "venta_detalle.html",
         {
             "usuario": usuario,
-            "venta": venta,
-            "nombres": {p.id: p.nombre for p in productos.listar_todos()},
+            "venta": _venta_o_404(ventas, venta_id),
+            "nombres": _nombres(productos),
             "registrada": registrada,
         },
     )
+
+
+@router.get("/{venta_id}/eliminar", response_class=HTMLResponse)
+def confirmar_eliminacion(
+    request: Request, venta_id: int, usuario: UsuarioActual, ventas: Ventas, productos: Productos
+):
+    """Antes de borrar se muestra qué se va a eliminar y qué vuelve al inventario."""
+    return pagina_privada(
+        request,
+        "venta_eliminar.html",
+        {
+            "usuario": usuario,
+            "venta": _venta_o_404(ventas, venta_id),
+            "nombres": _nombres(productos),
+        },
+    )
+
+
+@router.post("/{venta_id}/eliminar")
+def eliminar(venta_id: int, _: UsuarioActual, ventas: Ventas):
+    try:
+        casos.eliminar_venta(ventas, venta_id)
+    except VentaNoEncontradaError:
+        raise HTTPException(status_code=404) from None
+    return RedirectResponse(f"/portal/ventas?eliminada={venta_id}", status_code=303)
