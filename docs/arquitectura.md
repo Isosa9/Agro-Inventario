@@ -8,6 +8,7 @@ Documento vivo: se actualiza en cada etapa. Las decisiones importantes se regist
 | [ADR-001](adr/ADR-001-persistencia.md) | Usar PostgreSQL gestionado en Supabase con la venta como transacción atómica en la base de datos |
 | [ADR-002](adr/ADR-002-autenticacion.md) | Usar Supabase Auth con sesión en cookie HttpOnly validada en el servidor |
 | [ADR-003](adr/ADR-003-arquitectura-cebolla.md) | Organizar el código en anillos (dominio, casos de uso, adaptadores) con puertos |
+| [ADR-004](adr/ADR-004-usuario-demo-aislado.md) | Usuario demo con datos aislados en un esquema "demo" |
 
 ## 1. Requisitos funcionales
 
@@ -176,6 +177,9 @@ Decisiones (detalle en [ADR-001](adr/ADR-001-persistencia.md)):
 - `registrar_venta(jsonb)`: función atómica con `FOR UPDATE`; todo o nada.
   Códigos: `AG001` venta vacía, `AG002` cantidad inválida, `AG003` producto no existe,
   `AG004` stock insuficiente, `AG005` producto repetido.
+- Esquema `demo` (migración 006): copia aislada de las tablas, políticas y funciones de ventas para
+  el usuario de demostración, que nunca toca `public`
+  ([ADR-004](adr/ADR-004-usuario-demo-aislado.md)).
 - `eliminar_venta(bigint)` (migración 005): lo contrario de `registrar_venta`. Bloquea la venta y sus
   productos (en orden de id, para no cruzarse con una venta simultánea), devuelve al inventario lo
   vendido y borra la venta; los detalles caen por `on delete cascade`. Todo o nada.
@@ -255,6 +259,7 @@ Commits con Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`
 | Modelo de datos exportado | ✅ | Políticas RLS explícitas, `exportar_esquema()`, `docs/db-export.json` |
 | Calidad de código | ✅ | Dependencias bloqueadas con hash, ruff, cobertura, SonarCloud, página 500, DRY del cliente |
 | 6. Modelos y validadores | ✅ | `Producto`, `ItemVenta`, `DetalleVenta`, `Venta`; reglas con `Decimal`; 100 % de cobertura |
+| Usuario demo aislado | ✅ | Esquema `demo` (migración 006), `app_metadata.demo`, `cliente_para(usuario)`; ADR-004 |
 | Arquitectura de cebolla | ✅ | `dominio/`, `casos_de_uso/`, `adaptadores/`, puerto `RepositorioProductos`, repositorio en memoria, prueba de arquitectura; ADR-003 |
 | 7. Productos | ✅ | RF-01 a RF-04 en el portal; búsqueda sin mayúsculas ni tildes; nombre único; 98 % de cobertura |
 | 8. Ventas | ✅ | RF-05 a RF-08: venta de varios productos con la función atómica, recibo, ventas recientes; puerto `RepositorioVentas`; integración sin modificar el inventario |

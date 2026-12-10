@@ -1,6 +1,7 @@
 """Dependencias de FastAPI compartidas por las páginas privadas.
 
-Aquí se eligen los adaptadores reales (Supabase). Las pruebas los reemplazan
+Aquí se eligen los adaptadores reales (Supabase): con los datos de la tienda o,
+para el usuario demo, con el esquema "demo" aislado. Las pruebas los reemplazan
 con los adaptadores en memoria mediante app.dependency_overrides.
 Todas dependen de usuario_requerido: sin sesión, ni siquiera se conectan a la base de datos.
 """
@@ -10,11 +11,12 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.responses import HTMLResponse
+from supabase import Client
 
 from inventario.adaptadores.repositorio_catalogos import RepositorioCatalogosSupabase
 from inventario.adaptadores.repositorio_productos_supabase import RepositorioProductosSupabase
 from inventario.adaptadores.repositorio_ventas_supabase import RepositorioVentasSupabase
-from inventario.db.cliente import obtener_cliente
+from inventario.db.cliente import obtener_cliente, obtener_cliente_demo
 from inventario.dominio.puertos import (
     RepositorioCatalogos,
     RepositorioProductos,
@@ -28,16 +30,21 @@ from inventario.web.sesion import usuario_requerido
 UsuarioActual = Annotated[UsuarioSesion, Depends(usuario_requerido)]
 
 
-def repositorio_productos(_: UsuarioActual) -> RepositorioProductos:
-    return RepositorioProductosSupabase(obtener_cliente())
+def cliente_para(usuario: UsuarioSesion) -> Client:
+    """Un solo lugar decide qué datos ve cada quien: demo -> esquema demo; si no, los reales."""
+    return obtener_cliente_demo() if usuario.demo else obtener_cliente()
 
 
-def repositorio_catalogos(_: UsuarioActual) -> RepositorioCatalogos:
-    return RepositorioCatalogosSupabase(obtener_cliente())
+def repositorio_productos(usuario: UsuarioActual) -> RepositorioProductos:
+    return RepositorioProductosSupabase(cliente_para(usuario))
 
 
-def repositorio_ventas(_: UsuarioActual) -> RepositorioVentas:
-    return RepositorioVentasSupabase(obtener_cliente())
+def repositorio_catalogos(usuario: UsuarioActual) -> RepositorioCatalogos:
+    return RepositorioCatalogosSupabase(cliente_para(usuario))
+
+
+def repositorio_ventas(usuario: UsuarioActual) -> RepositorioVentas:
+    return RepositorioVentasSupabase(cliente_para(usuario))
 
 
 Productos = Annotated[RepositorioProductos, Depends(repositorio_productos)]
