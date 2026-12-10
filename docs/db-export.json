@@ -1,5 +1,5 @@
 {
-  "generado_at": "2026-12-07T20:09:14Z",
+  "generado_at": "2026-12-10T19:34:53Z",
   "motor": "postgres",
   "tablas": [
     {
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "filas": 21,
+      "filas": 26,
       "nombre": "detalle_venta",
       "indices": [
         "detalle_venta_pkey",
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "filas": 110,
+      "filas": 121,
       "nombre": "producto",
       "indices": [
         "idx_producto_categoria",
@@ -193,7 +193,7 @@
       ]
     },
     {
-      "filas": 19,
+      "filas": 24,
       "nombre": "venta",
       "indices": [
         "idx_venta_fecha",

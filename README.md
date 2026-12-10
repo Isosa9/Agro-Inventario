@@ -65,6 +65,7 @@ Decisiones de arquitectura (ADRs):
 - [ADR-001: PostgreSQL gestionado en Supabase con venta atómica](docs/adr/ADR-001-persistencia.md)
 - [ADR-002: Supabase Auth con sesión en cookie HttpOnly](docs/adr/ADR-002-autenticacion.md)
 - [ADR-003: Arquitectura de cebolla con puertos y adaptadores](docs/adr/ADR-003-arquitectura-cebolla.md)
+- [ADR-004: Usuario demo con datos aislados](docs/adr/ADR-004-usuario-demo-aislado.md)
 
 ## Modelo de datos
 
@@ -114,6 +115,24 @@ No hay registro público: es un sistema interno. En Supabase, *Authentication �
 la opción **"Allow new users to sign up" está desactivada**. Las cuentas se crean desde el panel
 (*Authentication → Users → Add user → Create new user*, con "Auto Confirm User").
 Cada persona usa su propia cuenta; nunca se comparten contraseñas.
+
+### Usuario demo (datos aislados)
+
+Para evaluaciones existe un usuario de demostración que **no ve ni modifica el inventario real**:
+la aplicación le asigna el esquema `demo` de la base, con productos y ventas de ejemplo
+(ver [ADR-004](docs/adr/ADR-004-usuario-demo-aislado.md)).
+
+1. Ejecutar `supabase/migraciones/006_esquema_demo.sql` en el SQL Editor.
+2. *Project Settings → Data API → Exposed schemas*: agregar `demo`.
+3. Crear el usuario (*Add user → Create new user*, "Auto Confirm User") y marcarlo como demo:
+
+   ```sql
+   update auth.users
+      set raw_app_meta_data = raw_app_meta_data || '{"demo": true}'
+    where email = 'demo@example.com';
+   ```
+
+4. Para dejar los datos de ejemplo como nuevos: `select demo.reiniciar_datos();`
 
 ## Ejecutar el sitio en tu computadora
 
