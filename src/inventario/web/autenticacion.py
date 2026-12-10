@@ -16,10 +16,11 @@ MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos"
 
 @dataclass(frozen=True)
 class UsuarioSesion:
-    """Quién inició sesión: su correo y el nombre con el que se le saluda."""
+    """Quién inició sesión: su correo, el nombre con el que se le saluda y si es demo."""
 
     correo: str
     nombre: str
+    demo: bool = False
 
 
 def nombre_desde_correo(correo: str) -> str:
@@ -94,4 +95,15 @@ def usuario_del_token(token: str | None) -> UsuarioSesion | None:
     correo = respuesta.user.email
     metadatos = respuesta.user.user_metadata or {}
     nombre = str(metadatos.get("nombre") or "").strip() or nombre_desde_correo(correo)
-    return UsuarioSesion(correo=correo, nombre=nombre)
+    return UsuarioSesion(correo=correo, nombre=nombre, demo=es_usuario_demo(respuesta.user))
+
+
+def es_usuario_demo(usuario) -> bool:
+    """True solo si app_metadata.demo es exactamente true.
+
+    Se lee de app_metadata y NO de user_metadata: user_metadata lo puede cambiar
+    el propio usuario con su token; app_metadata solo el servidor (service_role)
+    o la dueña desde el panel de Supabase. Así nadie puede salir del modo demo
+    hacia los datos reales.
+    """
+    return (getattr(usuario, "app_metadata", None) or {}).get("demo") is True

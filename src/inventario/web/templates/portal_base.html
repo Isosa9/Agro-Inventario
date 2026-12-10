@@ -9,4 +9,12 @@
 </form>
 {% endblock %}
 
-{% block contenido %}{% block portal %}{% endblock %}{% endblock %}
+{% block contenido %}
+{% if usuario.demo %}
+<p class="aviso-demo" role="status">
+  <strong>Modo demo:</strong> estás usando datos de ejemplo. Puedes registrar y eliminar ventas
+  con libertad; el inventario real de la tienda no se modifica.
+</p>
+{% endif %}
+{% block portal %}{% endblock %}
+{% endblock %}

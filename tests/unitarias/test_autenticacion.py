@@ -63,8 +63,10 @@ def test_fallo_de_conexion_da_mensaje_distinto(cliente_auth):
         autenticacion.iniciar_sesion("ana@agro.com", "secreta")
 
 
-def usuario_supabase(correo, metadatos=None):
-    return SimpleNamespace(user=SimpleNamespace(email=correo, user_metadata=metadatos))
+def usuario_supabase(correo, metadatos=None, app_metadata=None):
+    return SimpleNamespace(
+        user=SimpleNamespace(email=correo, user_metadata=metadatos, app_metadata=app_metadata)
+    )
 
 
 def test_usuario_del_token_valido_deduce_el_nombre_del_correo(cliente_auth):
@@ -116,3 +118,38 @@ def test_usuario_del_token_con_servicio_caido_es_none_y_queda_en_el_log(cliente_
         assert autenticacion.usuario_del_token("jwt") is None
 
     assert "No se pudo validar el token" in caplog.text
+
+
+# ---------- Usuario demo ----------
+
+
+def test_usuario_normal_no_es_demo(cliente_auth):
+    cliente_auth.get_user.return_value = usuario_supabase("duena@agro.com", app_metadata={})
+
+    assert autenticacion.usuario_del_token("jwt").demo is False
+
+
+def test_usuario_marcado_en_app_metadata_es_demo(cliente_auth):
+    cliente_auth.get_user.return_value = usuario_supabase(
+        "demo@example.com", app_metadata={"provider": "email", "demo": True}
+    )
+
+    assert autenticacion.usuario_del_token("jwt").demo is True
+
+
+@pytest.mark.parametrize(
+    "user_metadata, app_metadata",
+    [
+        ({"demo": False}, {"demo": True}),  # el usuario no puede salir del demo
+        ({"demo": True}, {}),  # ni volverse demo por su cuenta
+        ({}, {"demo": "true"}),  # solo cuenta el booleano exacto
+        ({}, None),
+    ],
+)
+def test_solo_app_metadata_decide_el_modo_demo(cliente_auth, user_metadata, app_metadata):
+    cliente_auth.get_user.return_value = usuario_supabase(
+        "alguien@example.com", user_metadata, app_metadata
+    )
+
+    esperado = app_metadata == {"demo": True}
+    assert autenticacion.usuario_del_token("jwt").demo is esperado

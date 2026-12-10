@@ -51,11 +51,6 @@ a { color: var(--verde); }
 }
 
 .marca {
-  .nombre-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
-
-@media (max-width: 480px) {
-  .nombre-marca { font-size: 1.25rem; }
-}
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -263,6 +258,16 @@ a { color: var(--verde); }
   color: var(--texto-suave);
 }
 
+.aviso-demo {
+  background: #fff6dd;
+  color: #5a4210;
+  border: 1px solid #ecd28f;
+  border-left: 5px solid var(--tierra);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  margin: 0 0 1.25rem;
+}
+
 .aviso-exito {
   background: #e8f5ea;
   color: var(--verde-oscuro);
@@ -426,6 +431,11 @@ a { color: var(--verde); }
 .titulo-tabla { font-size: 1.15rem; color: var(--verde-oscuro); margin: 1.75rem 0 0.75rem; }
 
 .marca img { display: block; border-radius: 50%; background: #fff; }
+.nombre-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+
+@media (max-width: 480px) {
+  .nombre-marca { font-size: 1.25rem; }
+}
 
 form[data-enviando] button[type="submit"] { opacity: 0.6; cursor: progress; }
 
