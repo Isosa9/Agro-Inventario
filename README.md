@@ -100,6 +100,7 @@ python -m inventario.herramientas.exportar_esquema
 ## Sitio publicado
 
 - Inicio: https://agro-inventario-one.vercel.app
+- Presentación del producto (landing + manual): https://agro-inventario-one.vercel.app/presentacion.html
 - Login: https://agro-inventario-one.vercel.app/login
 - Portal privado: https://agro-inventario-one.vercel.app/portal
 - Productos: https://agro-inventario-one.vercel.app/portal/productos
